@@ -1,7 +1,7 @@
 from kurDISTANCE import _elastic
 import numpy as np
 
-def dtw(X: np.ndarray, Y: np.ndarray) -> float:
+def dtw(X: np.ndarray, Y: np.ndarray) -> tuple[float, np.ndarray]:
     """
     Computes the Dynamic-Time Warping (DTW) distance between two time-series.
 
@@ -17,7 +17,7 @@ def dtw(X: np.ndarray, Y: np.ndarray) -> float:
     distance, cost_matrix = _elastic.dtw(X, Y)
     return distance, cost_matrix
 
-def lcss(X: np.ndarray, Y: np.ndarray, eps: float = 0.2) -> float:
+def lcss(X: np.ndarray, Y: np.ndarray, eps: float = 0.2) -> tuple[float, np.ndarray]:
     """
     Computes the Longest Common Subsequence (LCSS) distance between two time-series.
 
@@ -34,7 +34,7 @@ def lcss(X: np.ndarray, Y: np.ndarray, eps: float = 0.2) -> float:
     distance, cost_matrix = _elastic.lcss(X, Y, eps)
     return distance, cost_matrix
 
-def edr(X: np.ndarray, Y: np.ndarray, eps: float = 0.2) -> float:
+def edr(X: np.ndarray, Y: np.ndarray, eps: float = 0.2) -> tuple[float, np.ndarray]:
     """
     Computes the Edit Distance on Real Sequences (EDR) distance between two time-series.
 
@@ -51,7 +51,7 @@ def edr(X: np.ndarray, Y: np.ndarray, eps: float = 0.2) -> float:
     distance, cost_matrix = _elastic.edr(X, Y, eps)
     return distance, cost_matrix
 
-def erp(X: np.ndarray, Y: np.ndarray, g: float = 0.0) -> float:
+def erp(X: np.ndarray, Y: np.ndarray, g: float = 0.0) -> tuple[float, np.ndarray]:
     """
     Computes the Edit Distance with Real Penalty (ERP) distance between two time-series.
 
@@ -68,7 +68,7 @@ def erp(X: np.ndarray, Y: np.ndarray, g: float = 0.0) -> float:
     distance, cost_matrix = _elastic.erp(X, Y, g)
     return distance, cost_matrix
 
-def msm(X: np.ndarray, Y: np.ndarray, c: float = 1.0) -> float:
+def msm(X: np.ndarray, Y: np.ndarray, c: float = 1.0) -> tuple[float, np.ndarray]:
     """
     Computes the Move-Split-Merge (MSM) distance between two time-series.
 
@@ -85,7 +85,7 @@ def msm(X: np.ndarray, Y: np.ndarray, c: float = 1.0) -> float:
     distance, cost_matrix = _elastic.msm(X, Y, c)
     return distance, cost_matrix
 
-def twed(X: np.ndarray, Y: np.ndarray, nu: float = 0.001, lambd: float = 1.0) -> float:
+def twed(X: np.ndarray, Y: np.ndarray, nu: float = 0.001, lambd: float = 1.0) -> tuple[float, np.ndarray]:
     """
     Computes the Time Warp Edit Distance (TWED) distance between two time-series.
 
@@ -103,7 +103,7 @@ def twed(X: np.ndarray, Y: np.ndarray, nu: float = 0.001, lambd: float = 1.0) ->
     distance, cost_matrix = _elastic.twed(X, Y, nu, lambd)
     return distance, cost_matrix
 
-def swale(X: np.ndarray, Y: np.ndarray, eps: float = 0.2, p: float = 1.0, r: float = 0.0) -> float:
+def swale(X: np.ndarray, Y: np.ndarray, eps: float = 0.2, p: float = 1.0, r: float = 0.0) -> tuple[float, np.ndarray]:
     """
     Computes the Sequence Weighted Alignment (SWALE) distance between two time-series.
 
@@ -132,7 +132,7 @@ def pairwise_dtw(X: np.ndarray) -> np.ndarray:
     Returns:
         np.ndarray: Distance matrix of shape (n_samples, n_samples).
     """
-    return _elastic.dtw(X)
+    return _elastic.pairwise_dtw(X)
 
 def pairwise_lcss(X: np.ndarray, eps: float = 0.2) -> np.ndarray:
     """
@@ -145,7 +145,7 @@ def pairwise_lcss(X: np.ndarray, eps: float = 0.2) -> np.ndarray:
     Returns:
         np.ndarray: Distance matrix of shape (n_samples, n_samples).
     """
-    return _elastic.lcss(X, eps)
+    return _elastic.pairwise_lcss(X, eps)
 
 def pairwise_edr(X: np.ndarray, eps: float = 0.2) -> np.ndarray:
     """
@@ -158,7 +158,7 @@ def pairwise_edr(X: np.ndarray, eps: float = 0.2) -> np.ndarray:
     Returns:
         np.ndarray: Distance matrix of shape (n_samples, n_samples).
     """
-    return _elastic.edr(X, eps)
+    return _elastic.pairwise_edr(X, eps)
 
 def pairwise_erp(X: np.ndarray, g: float = 0.0) -> np.ndarray:
     """
@@ -171,7 +171,7 @@ def pairwise_erp(X: np.ndarray, g: float = 0.0) -> np.ndarray:
     Returns:
         np.ndarray: Distance matrix of shape (n_samples, n_samples).
     """
-    return _elastic.erp(X, g)
+    return _elastic.pairwise_erp(X, g)
 
 def pairwise_msm(X: np.ndarray, c: float = 1.0) -> np.ndarray:
     """
@@ -184,7 +184,7 @@ def pairwise_msm(X: np.ndarray, c: float = 1.0) -> np.ndarray:
     Returns:
         np.ndarray: Distance matrix of shape (n_samples, n_samples).
     """
-    return _elastic.msm(X, c)
+    return _elastic.pairwise_msm(X, c)
 
 def pairwise_twed(X: np.ndarray, nu: float = 0.001, lambd: float = 1.0) -> np.ndarray:
     """
@@ -198,7 +198,7 @@ def pairwise_twed(X: np.ndarray, nu: float = 0.001, lambd: float = 1.0) -> np.nd
     Returns:
         np.ndarray: Distance matrix of shape (n_samples, n_samples).
     """
-    return _elastic.twed(X, nu, lambd)
+    return _elastic.pairwise_twed(X, nu, lambd)
 
 def pairwise_swale(X: np.ndarray, eps: float = 0.2, p: float = 1.0, r: float = 0.0) -> np.ndarray:
     """
@@ -213,7 +213,7 @@ def pairwise_swale(X: np.ndarray, eps: float = 0.2, p: float = 1.0, r: float = 0
     Returns:
         np.ndarray: Distance matrix of shape (n_samples, n_samples).
     """
-    return _elastic.swale(X, eps, p, r)
+    return _elastic.pairwise_swale(X, eps, p, r)
 
 def best_path(D: np.ndarray) -> np.ndarray:
     """

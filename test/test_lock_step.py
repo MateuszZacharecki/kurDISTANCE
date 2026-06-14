@@ -103,7 +103,7 @@ def test_func_raises_type_error_when_too_few_arguments(func,
     x, _ = time_series_pair
 
     # When / Then
-    with pytest.raises(RuntimeError, match=re.escape("Expected 2 arguments (array, array)")):
+    with pytest.raises(TypeError, match=re.escape("Expected 2 arguments (array, array)")):
         func(x)
 
 
@@ -117,7 +117,7 @@ def test_func_raises_type_error_when_too_many_arguments(func,
     arg2 = "pupa"
 
     # When / Then
-    with pytest.raises(RuntimeError, match=re.escape("Expected 2 arguments (array, array)")):
+    with pytest.raises(TypeError, match=re.escape("Expected 2 arguments (array, array)")):
         func(x, y, arg1, arg2)
 
 
@@ -267,7 +267,7 @@ def test_pairwise_func_raises_type_error_when_too_few_arguments(pairwise_func,
     _ = time_series_dataset
 
     # When / Then
-    with pytest.raises(RuntimeError, match="Expected 1 argument"):
+    with pytest.raises(TypeError, match="Expected 1 argument"):
         pairwise_func()
 
 
@@ -281,7 +281,7 @@ def test_pairwise_func_raises_type_error_when_too_many_arguments(pairwise_func,
     arg2 = "pupa"
 
     # When / Then
-    with pytest.raises(RuntimeError, match="Expected 1 argument"):
+    with pytest.raises(TypeError, match="Expected 1 argument"):
         pairwise_func(dataset, arg1, arg2)
 
 
@@ -391,7 +391,7 @@ def test_minkowski_raises_type_error_when_too_few_arguments(
     x, y = time_series_pair
 
     # When / Then
-    with pytest.raises(RuntimeError, match=re.escape("Expected 3 arguments (array, array, p)")):
+    with pytest.raises(TypeError, match=re.escape("Expected 3 arguments (array, array, p)")):
         ls.minkowski(x, y)
 
 
@@ -571,7 +571,7 @@ def test_pairwise_minkowski_raises_type_error_when_too_few_arguments(
     dataset = time_series_dataset
 
     # When / Then
-    with pytest.raises(RuntimeError, match="Expected 2 arguments"):
+    with pytest.raises(TypeError, match="Expected 2 arguments"):
         ls.pairwise_minkowski(dataset)
 
 
@@ -584,7 +584,7 @@ def test_pairwise_minkowski_raises_type_error_when_too_many_arguments(
     arg2 = "pupa"
 
     # When / Then
-    with pytest.raises(RuntimeError, match="Expected 2 arguments"):
+    with pytest.raises(TypeError, match="Expected 2 arguments"):
         ls.pairwise_minkowski(dataset, arg1, arg2)
 
 

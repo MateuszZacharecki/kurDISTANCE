@@ -143,7 +143,7 @@ static PyObject* py_pairwise_edt(PyObject* self, PyObject* args) {
 
 static PyObject* py_edtd(PyObject* self, PyObject* args) {
     if (PyTuple_Size(args) != 2)
-        return PyErr_Format(PyExc_RuntimeError, "Expected 2 arguments (array, array)");
+        return PyErr_Format(PyExc_TypeError, "Expected 2 arguments (array, array)");
     
     PyObject* args0 = PyTuple_GetItem(args, 0);
     PyObject* args1 = PyTuple_GetItem(args, 1);
@@ -181,7 +181,7 @@ static PyObject* py_edtd(PyObject* self, PyObject* args) {
 
 static PyObject* py_pairwise_edtd(PyObject* self, PyObject* args) {
     if (PyTuple_Size(args) != 1)
-        return PyErr_Format(PyExc_RuntimeError, "Expected 1 argument");
+        return PyErr_Format(PyExc_TypeError, "Expected 1 argument");
 
     PyObject* args0 = PyTuple_GetItem(args, 0);
     if (!args0) return NULL;

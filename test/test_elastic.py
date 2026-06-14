@@ -174,7 +174,7 @@ def test_func_raises_type_error_when_too_few_arguments(func,
 
     # When / Then
     if func.__name__ == 'dtw':
-        with pytest.raises(RuntimeError, match="Expected 2 arguments"):
+        with pytest.raises(TypeError, match="Expected 2 arguments"):
             func(x)
     else:
         with pytest.raises(TypeError):
@@ -194,7 +194,7 @@ def test_func_raises_type_error_when_too_many_arguments(func,
 
     # When / Then
     if func.__name__ == 'dtw':
-        with pytest.raises(RuntimeError, match="Expected 2 arguments"):
+        with pytest.raises(TypeError, match="Expected 2 arguments"):
             func(x, y, arg1, arg2, arg3, arg4)
     else:
         with pytest.raises(TypeError):
@@ -510,7 +510,7 @@ def test_pairwise_func_raises_type_error_when_too_few_arguments(pairwise_func,
 
     # When / Then
     if pairwise_func.__name__ == 'pairwise_dtw':
-        with pytest.raises(RuntimeError, match="Expected 1 argument"):
+        with pytest.raises(TypeError, match="Expected 1 argument"):
             pairwise_func()
     else:
         with pytest.raises(TypeError):
@@ -530,7 +530,7 @@ def test_pairwise_func_raises_type_error_when_too_many_arguments(pairwise_func,
 
     # When / Then
     if pairwise_func.__name__ == 'pairwise_dtw':
-        with pytest.raises(RuntimeError, match="Expected 1 argument"):
+        with pytest.raises(TypeError, match="Expected 1 argument"):
             pairwise_func(dataset, arg1, arg2, arg3, arg4)
     else:
         with pytest.raises(TypeError):
@@ -731,7 +731,7 @@ def test_best_path_raises_type_error_when_too_few_arguments(
     _ = time_series_dataset
 
     # When / Then
-    with pytest.raises(RuntimeError, match="Expected 1 argument"):
+    with pytest.raises(TypeError, match="Expected 1 argument"):
         elastic.best_path()
 
 
@@ -744,7 +744,7 @@ def test_best_path_raises_type_error_when_too_many_arguments(
     arg2 = "pupa"
 
     # When / Then
-    with pytest.raises(RuntimeError, match="Expected 1 argument"):
+    with pytest.raises(TypeError, match="Expected 1 argument"):
         elastic.best_path(dataset, arg1, arg2)
 
 
