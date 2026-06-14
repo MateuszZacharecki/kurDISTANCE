@@ -11,8 +11,9 @@ import kurDISTANCE.elastic as elastic
 
 ELASTIC_FUNCS = []
 for name in dir(elastic): 
-    if callable(getattr(elastic, name)) and not name.startswith("_"):
-        ELASTIC_FUNCS.append(getattr(elastic, name)) 
+    obj = getattr(elastic, name)
+    if callable(obj) and not name.startswith("_") and getattr(obj, "__module__", None) == elastic.__name__:
+        ELASTIC_FUNCS.append(obj) 
 
 METRICS = [
     f for f in ELASTIC_FUNCS 
