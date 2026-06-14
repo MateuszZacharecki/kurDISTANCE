@@ -19,21 +19,21 @@ setuptools.setup(
     include_dirs=[numpy.get_include()],
     ext_modules=[
         setuptools.Extension(
-            "kurDISTANCE.lock_step",
+            "kurDISTANCE._lock_step",
             sources=["src/lock_step_cmodule.c", 
                 "src/math_utils.c"],
             extra_compile_args=compile_args,
             extra_link_args=link_args
         ),
         setuptools.Extension(
-            "kurDISTANCE.elastic",
+            "kurDISTANCE._elastic",
             sources=["src/elastic_cmodule.c", 
                 "src/math_utils.c"],
             extra_compile_args=compile_args,
             extra_link_args=link_args
         ),
         setuptools.Extension(
-            "kurDISTANCE.trend_based",
+            "kurDISTANCE._trend_based",
             sources=["src/trend_based_cmodule.c", 
                 "src/math_utils.c"],
             extra_compile_args=compile_args,
