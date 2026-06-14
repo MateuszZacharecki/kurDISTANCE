@@ -1,7 +1,8 @@
 from kurDISTANCE import _elastic
 import numpy as np
+from typing import Tuple
 
-def dtw(X: np.ndarray, Y: np.ndarray) -> tuple[float, np.ndarray]:
+def dtw(X: np.ndarray, Y: np.ndarray) -> Tuple[float, np.ndarray]:
     """
     Computes the Dynamic-Time Warping (DTW) distance between two time-series.
 
@@ -10,14 +11,14 @@ def dtw(X: np.ndarray, Y: np.ndarray) -> tuple[float, np.ndarray]:
         Y (np.ndarray): Second time-series array of shape (n_features_Y,).
 
     Returns:
-        tuple[float, np.ndarray]: 
+        Tuple[float, np.ndarray]: 
             - distance (float): Distance value between X and Y.
             - cost_matrix (np.ndarray): Cost matrix of shape (n_features_X, n_features_Y)
     """
     distance, cost_matrix = _elastic.dtw(X, Y)
     return distance, cost_matrix
 
-def lcss(X: np.ndarray, Y: np.ndarray, eps: float = 0.2) -> tuple[float, np.ndarray]:
+def lcss(X: np.ndarray, Y: np.ndarray, eps: float = 0.2) -> Tuple[float, np.ndarray]:
     """
     Computes the Longest Common Subsequence (LCSS) distance between two time-series.
 
@@ -27,14 +28,14 @@ def lcss(X: np.ndarray, Y: np.ndarray, eps: float = 0.2) -> tuple[float, np.ndar
         eps (float): Non-negative matching threshold parameter.
 
     Returns:
-        tuple[float, np.ndarray]: 
+        Tuple[float, np.ndarray]: 
             - distance (float): Distance value between X and Y.
             - cost_matrix (np.ndarray): Cost matrix of shape (n_features_X, n_features_Y)
     """
     distance, cost_matrix = _elastic.lcss(X, Y, eps)
     return distance, cost_matrix
 
-def edr(X: np.ndarray, Y: np.ndarray, eps: float = 0.2) -> tuple[float, np.ndarray]:
+def edr(X: np.ndarray, Y: np.ndarray, eps: float = 0.2) -> Tuple[float, np.ndarray]:
     """
     Computes the Edit Distance on Real Sequences (EDR) distance between two time-series.
 
@@ -44,14 +45,14 @@ def edr(X: np.ndarray, Y: np.ndarray, eps: float = 0.2) -> tuple[float, np.ndarr
         eps (float): Non-negative matching threshold parameter.
         
     Returns:
-        tuple[float, np.ndarray]: 
+        Tuple[float, np.ndarray]: 
             - distance (float): Distance value between X and Y.
             - cost_matrix (np.ndarray): Cost matrix of shape (n_features_X, n_features_Y)
     """
     distance, cost_matrix = _elastic.edr(X, Y, eps)
     return distance, cost_matrix
 
-def erp(X: np.ndarray, Y: np.ndarray, g: float = 0.0) -> tuple[float, np.ndarray]:
+def erp(X: np.ndarray, Y: np.ndarray, g: float = 0.0) -> Tuple[float, np.ndarray]:
     """
     Computes the Edit Distance with Real Penalty (ERP) distance between two time-series.
 
@@ -61,14 +62,14 @@ def erp(X: np.ndarray, Y: np.ndarray, g: float = 0.0) -> tuple[float, np.ndarray
         g (float): Gap-value parameter.
         
     Returns:
-        tuple[float, np.ndarray]: 
+        Tuple[float, np.ndarray]: 
             - distance (float): Distance value between X and Y.
             - cost_matrix (np.ndarray): Cost matrix of shape (n_features_X, n_features_Y)
     """
     distance, cost_matrix = _elastic.erp(X, Y, g)
     return distance, cost_matrix
 
-def msm(X: np.ndarray, Y: np.ndarray, c: float = 1.0) -> tuple[float, np.ndarray]:
+def msm(X: np.ndarray, Y: np.ndarray, c: float = 1.0) -> Tuple[float, np.ndarray]:
     """
     Computes the Move-Split-Merge (MSM) distance between two time-series.
 
@@ -78,14 +79,14 @@ def msm(X: np.ndarray, Y: np.ndarray, c: float = 1.0) -> tuple[float, np.ndarray
         c (float): Non-negative cost parameter.
         
     Returns:
-        tuple[float, np.ndarray]: 
+        Tuple[float, np.ndarray]: 
             - distance (float): Distance value between X and Y.
             - cost_matrix (np.ndarray): Cost matrix of shape (n_features_X, n_features_Y)
     """
     distance, cost_matrix = _elastic.msm(X, Y, c)
     return distance, cost_matrix
 
-def twed(X: np.ndarray, Y: np.ndarray, nu: float = 0.001, lambd: float = 1.0) -> tuple[float, np.ndarray]:
+def twed(X: np.ndarray, Y: np.ndarray, nu: float = 0.001, lambd: float = 1.0) -> Tuple[float, np.ndarray]:
     """
     Computes the Time Warp Edit Distance (TWED) distance between two time-series.
 
@@ -96,14 +97,14 @@ def twed(X: np.ndarray, Y: np.ndarray, nu: float = 0.001, lambd: float = 1.0) ->
         lambd (float): Non-negative constant gap penalty parameter.
 
     Returns:
-        tuple[float, np.ndarray]: 
+        Tuple[float, np.ndarray]: 
             - distance (float): Distance value between X and Y.
             - cost_matrix (np.ndarray): Cost matrix of shape (n_features_X, n_features_Y)
     """
     distance, cost_matrix = _elastic.twed(X, Y, nu, lambd)
     return distance, cost_matrix
 
-def swale(X: np.ndarray, Y: np.ndarray, eps: float = 0.2, p: float = 1.0, r: float = 0.0) -> tuple[float, np.ndarray]:
+def swale(X: np.ndarray, Y: np.ndarray, eps: float = 0.2, p: float = 1.0, r: float = 0.0) -> Tuple[float, np.ndarray]:
     """
     Computes the Sequence Weighted Alignment (SWALE) distance between two time-series.
 
@@ -115,7 +116,7 @@ def swale(X: np.ndarray, Y: np.ndarray, eps: float = 0.2, p: float = 1.0, r: flo
         r (float): Non-negative reward parameter, supposed to be larger than p.
 
     Returns:
-        tuple[float, np.ndarray]: 
+        Tuple[float, np.ndarray]: 
             - distance (float): Distance value between X and Y.
             - cost_matrix (np.ndarray): Cost matrix of shape (n_features_X, n_features_Y)
     """
