@@ -14,8 +14,12 @@ for name in dir(elastic):
     if callable(getattr(elastic, name)) and not name.startswith("_"):
         ELASTIC_FUNCS.append(getattr(elastic, name)) 
 
-METRICS = [f for f in ELASTIC_FUNCS if not f.__name__.startswith("pairwise") and f.__name__ != "best_path"]
+METRICS = [
+    f for f in ELASTIC_FUNCS 
+    if hasattr(f, "__name__") and not f.__name__.startswith("pairwise") and f.__name__ != "best_path"
+]
 METRICS_PAIRWISE = [f for f in ELASTIC_FUNCS if f.__name__.startswith("pairwise")]
+
 
 
 @pytest.fixture
