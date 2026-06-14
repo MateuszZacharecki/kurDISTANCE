@@ -11,11 +11,16 @@ import kurDISTANCE.elastic as elastic
 
 ELASTIC_FUNCS = []
 for name in dir(elastic): 
-    if callable(getattr(elastic, name)) and not name.startswith("_"):
-        ELASTIC_FUNCS.append(getattr(elastic, name)) 
+    obj = getattr(elastic, name)
+    if callable(obj) and not name.startswith("_") and getattr(obj, "__module__", None) == elastic.__name__:
+        ELASTIC_FUNCS.append(obj) 
 
-METRICS = [f for f in ELASTIC_FUNCS if not f.__name__.startswith("pairwise") and f.__name__ != "best_path"]
+METRICS = [
+    f for f in ELASTIC_FUNCS 
+    if hasattr(f, "__name__") and not f.__name__.startswith("pairwise") and f.__name__ != "best_path"
+]
 METRICS_PAIRWISE = [f for f in ELASTIC_FUNCS if f.__name__.startswith("pairwise")]
+
 
 
 @pytest.fixture
@@ -173,12 +178,8 @@ def test_func_raises_type_error_when_too_few_arguments(func,
     x, _ = time_series_mismatched_pair
 
     # When / Then
-    if func.__name__ == 'dtw':
-        with pytest.raises(RuntimeError, match="Expected 2 arguments"):
-            func(x)
-    else:
-        with pytest.raises(TypeError):
-            func(x)
+    with pytest.raises(TypeError):
+        func(x)
 
 
 @pytest.mark.parametrize("func", METRICS, ids=lambda f: f.__name__)
@@ -193,12 +194,8 @@ def test_func_raises_type_error_when_too_many_arguments(func,
     arg4 = 4
 
     # When / Then
-    if func.__name__ == 'dtw':
-        with pytest.raises(RuntimeError, match="Expected 2 arguments"):
-            func(x, y, arg1, arg2, arg3, arg4)
-    else:
-        with pytest.raises(TypeError):
-            func(x, y, arg1, arg2, arg3, arg4)
+    with pytest.raises(TypeError):
+        func(x, y, arg1, arg2, arg3, arg4)
 
 
 @pytest.mark.parametrize("func", METRICS, ids=lambda f: f.__name__)
@@ -509,12 +506,8 @@ def test_pairwise_func_raises_type_error_when_too_few_arguments(pairwise_func,
     _ = time_series_dataset
 
     # When / Then
-    if pairwise_func.__name__ == 'pairwise_dtw':
-        with pytest.raises(RuntimeError, match="Expected 1 argument"):
-            pairwise_func()
-    else:
-        with pytest.raises(TypeError):
-            pairwise_func()
+    with pytest.raises(TypeError):
+        pairwise_func()
 
 
 @pytest.mark.parametrize("pairwise_func", METRICS_PAIRWISE, ids=lambda f: f.__name__)
@@ -529,12 +522,8 @@ def test_pairwise_func_raises_type_error_when_too_many_arguments(pairwise_func,
     arg4 = 4
 
     # When / Then
-    if pairwise_func.__name__ == 'pairwise_dtw':
-        with pytest.raises(RuntimeError, match="Expected 1 argument"):
-            pairwise_func(dataset, arg1, arg2, arg3, arg4)
-    else:
-        with pytest.raises(TypeError):
-            pairwise_func(dataset, arg1, arg2, arg3, arg4)
+    with pytest.raises(TypeError):
+        pairwise_func(dataset, arg1, arg2, arg3, arg4)
 
 
 @pytest.mark.parametrize("pairwise_func", METRICS_PAIRWISE, ids=lambda f: f.__name__)
@@ -731,7 +720,7 @@ def test_best_path_raises_type_error_when_too_few_arguments(
     _ = time_series_dataset
 
     # When / Then
-    with pytest.raises(RuntimeError, match="Expected 1 argument"):
+    with pytest.raises(TypeError):
         elastic.best_path()
 
 
@@ -744,7 +733,7 @@ def test_best_path_raises_type_error_when_too_many_arguments(
     arg2 = "pupa"
 
     # When / Then
-    with pytest.raises(RuntimeError, match="Expected 1 argument"):
+    with pytest.raises(TypeError):
         elastic.best_path(dataset, arg1, arg2)
 
 

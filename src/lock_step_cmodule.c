@@ -410,7 +410,7 @@ double avg_l1_linf(const double* x, const double* y, size_t n) {
 #define PY_DISTANCE_MEASURE(NAME) \
     static PyObject* py_##NAME(PyObject* self, PyObject* args) { \
         if (PyTuple_Size(args) != 2) \
-            return PyErr_Format(PyExc_RuntimeError, "Expected 2 arguments (array, array)"); \
+            return PyErr_Format(PyExc_TypeError, "Expected 2 arguments (array, array)"); \
          \
         PyObject* args0 = PyTuple_GetItem(args, 0); \
         PyObject* args1 = PyTuple_GetItem(args, 1); \
@@ -504,7 +504,7 @@ PY_DISTANCE_MEASURE(avg_l1_linf)
 #define PY_DISTANCE_PAIRWISE_MEASURE(NAME) \
     static PyObject* py_pairwise_##NAME(PyObject* self, PyObject* args) {\
         if (PyTuple_Size(args) != 1)\
-            return PyErr_Format(PyExc_RuntimeError, "Expected 1 argument");\
+            return PyErr_Format(PyExc_TypeError, "Expected 1 argument");\
     \
         PyObject* args0 = PyTuple_GetItem(args, 0);\
         if (!args0) return NULL;\
@@ -607,53 +607,53 @@ PY_DISTANCE_PAIRWISE_MEASURE(avg_l1_linf)
 
 static PyObject* py_minkowski(PyObject* self, PyObject* args) {
     if (PyTuple_Size(args) != 3)
-        return PyErr_Format(PyExc_RuntimeError, "Expected 3 arguments (array, array, p)");
-    
+        return PyErr_Format(PyExc_TypeError, "Expected 3 arguments (array, array, p)");
+
     PyObject* args0 = PyTuple_GetItem(args, 0);
     PyObject* args1 = PyTuple_GetItem(args, 1);
     PyObject* args2 = PyTuple_GetItem(args, 2);
-    if (!args0 || !args1 || !args2) return NULL; 
+    if (!args0 || !args1 || !args2) return NULL;
 
-    if (!PyArray_Check(args0) || !PyArray_Check(args1)) 
-        return PyErr_Format(PyExc_RuntimeError, "Expected numpy arrays"); 
+    if (!PyArray_Check(args0) || !PyArray_Check(args1))
+        return PyErr_Format(PyExc_RuntimeError, "Expected numpy arrays");
 
-    const PyArrayObject* _x = (const PyArrayObject*)args0; 
-    const PyArrayObject* _y = (const PyArrayObject*)args1; 
+    const PyArrayObject* _x = (const PyArrayObject*)args0;
+    const PyArrayObject* _y = (const PyArrayObject*)args1;
     if (PyArray_NDIM(_x) != 1 || PyArray_NDIM(_y) != 1)
         return PyErr_Format(PyExc_TypeError, "Expected 1D numpy arrays");
 
-    if (PyArray_TYPE(_x) != NPY_DOUBLE || PyArray_TYPE(_y) != NPY_DOUBLE) 
-        return PyErr_Format(PyExc_RuntimeError, "Expected numpy double-typed arrays"); 
+    if (PyArray_TYPE(_x) != NPY_DOUBLE || PyArray_TYPE(_y) != NPY_DOUBLE)
+        return PyErr_Format(PyExc_RuntimeError, "Expected numpy double-typed arrays");
 
-    if (!PyArray_IS_C_CONTIGUOUS(_x) || !PyArray_IS_C_CONTIGUOUS(_y)) 
-        return PyErr_Format(PyExc_RuntimeError, "Expected contiguous arrays"); 
+    if (!PyArray_IS_C_CONTIGUOUS(_x) || !PyArray_IS_C_CONTIGUOUS(_y))
+        return PyErr_Format(PyExc_RuntimeError, "Expected contiguous arrays");
 
-    if (PyArray_SIZE(_x) != PyArray_SIZE(_y)) 
-        return PyErr_Format(PyExc_ValueError, "Expected same size arrays"); 
+    if (PyArray_SIZE(_x) != PyArray_SIZE(_y))
+        return PyErr_Format(PyExc_ValueError, "Expected same size arrays");
 
     if (!PyLong_Check(args2))
         return PyErr_Format(PyExc_TypeError, "Parameter 'p' must be an integer, got '%s'", Py_TYPE(args2)->tp_name);
-    
-    const double* x = PyArray_DATA(_x); 
-    const double* y = PyArray_DATA(_y); 
+
+    const double* x = PyArray_DATA(_x);
+    const double* y = PyArray_DATA(_y);
     size_t n = PyArray_SIZE(_x);
     for (size_t i=0; i<n; i++) {
         if (isnan(x[i]) || isnan(y[i])) {
             return PyErr_Format(PyExc_ValueError, "Expected arrays with non-NA values");
         }
     }
-    
+
     double p = PyLong_AsSize_t(args2);
     if (PyErr_Occurred()) return NULL;
     if (p < 1)
         return PyErr_Format(PyExc_ValueError, "Parameter 'p' must be greater than or equal to 1");
 
-    return PyFloat_FromDouble(minkowski(x, y, n, p));
+    return PyFloat_FromDouble(minkowski(x, y, n, p)); 
 }
 
 static PyObject* py_pairwise_minkowski(PyObject* self, PyObject* args) {
     if (PyTuple_Size(args) != 2)
-        return PyErr_Format(PyExc_RuntimeError, "Expected 2 arguments");
+        return PyErr_Format(PyExc_TypeError, "Expected 2 arguments");
 
     PyObject* args0 = PyTuple_GetItem(args, 0);
     PyObject* args1 = PyTuple_GetItem(args, 1);
@@ -694,7 +694,7 @@ static PyObject* py_pairwise_minkowski(PyObject* self, PyObject* args) {
     int i;
     int j;
     double result;
-    
+
     Py_BEGIN_ALLOW_THREADS
 
     #pragma omp parallel for schedule(dynamic) private(j, result)
@@ -712,7 +712,6 @@ static PyObject* py_pairwise_minkowski(PyObject* self, PyObject* args) {
 
     return py_dists;
 }
-
 
 // ============================================================================
 // MODULE INITIALIZATION
@@ -822,7 +821,7 @@ static PyMethodDef lock_step_cmodule_methods[] = {
 
 static struct PyModuleDef lock_step_cmodule_module = {
     PyModuleDef_HEAD_INIT,
-    "lock_step_cmodule", 
+    "_lock_step_cmodule", 
     "Lock-Step Time-Series Distance Measures including "
     "Minkowski-based measures, L1 Functions, Intersection Functions, "
     "Inner Product Functions, Squared Chord Functions, Squared L2 Functions, "
@@ -831,7 +830,7 @@ static struct PyModuleDef lock_step_cmodule_module = {
     lock_step_cmodule_methods
 };
 
-PyMODINIT_FUNC PyInit_lock_step() {
+PyMODINIT_FUNC PyInit__lock_step() {
     PyObject* mod = PyModule_Create(&lock_step_cmodule_module);
     if (!mod) return NULL;
     import_array(); 

@@ -266,7 +266,7 @@ WarpingPath best_path(const double* D, size_t n_x, size_t n_y) {
 static PyObject* py_dtw(PyObject* self, PyObject* args)
 {
     if (PyTuple_Size(args) != 2)
-        return PyErr_Format(PyExc_RuntimeError, "Expected 2 arguments");
+        return PyErr_Format(PyExc_TypeError, "Expected 2 arguments");
 
     PyObject* args0 = PyTuple_GetItem(args, 0);
     PyObject* args1 = PyTuple_GetItem(args, 1);
@@ -330,7 +330,7 @@ static PyObject* py_dtw(PyObject* self, PyObject* args)
 
 static PyObject* py_pairwise_dtw(PyObject* self, PyObject* args) {
     if (PyTuple_Size(args) != 1)
-        return PyErr_Format(PyExc_RuntimeError, "Expected 1 argument");
+        return PyErr_Format(PyExc_TypeError, "Expected 1 argument");
 
     PyObject* args0 = PyTuple_GetItem(args, 0);
     if (!args0) return NULL;
@@ -807,7 +807,7 @@ static PyObject* py_pairwise_swale(PyObject* self, PyObject* args) {
 static PyObject* py_best_path(PyObject* self, PyObject* args)
 {
     if (PyTuple_Size(args) != 1)
-        return PyErr_Format(PyExc_RuntimeError, "Expected 1 argument");
+        return PyErr_Format(PyExc_TypeError, "Expected 1 argument");
 
     PyObject* args0 = PyTuple_GetItem(args, 0);
     if (!args0) return NULL;
@@ -875,7 +875,7 @@ static PyMethodDef elastic_cmodule_methods[] = {
 
 static struct PyModuleDef elastic_cmodule_module = {
     PyModuleDef_HEAD_INIT,
-    "elastic_cmodule", 
+    "_elastic_cmodule", 
     "Elastic Time-Series Distance Measures including "
     "Dynamic Time Warping (DTW), "
     "Threshold-based and Metric Elastic Measures.",
@@ -883,7 +883,7 @@ static struct PyModuleDef elastic_cmodule_module = {
     elastic_cmodule_methods
 };
 
-PyMODINIT_FUNC PyInit_elastic() {
+PyMODINIT_FUNC PyInit__elastic() {
     PyObject* mod = PyModule_Create(&elastic_cmodule_module);
     if (!mod) return NULL;
     import_array(); 

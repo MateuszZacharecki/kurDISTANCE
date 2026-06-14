@@ -363,7 +363,7 @@ def test_edtd_raises_runtime_error_when_too_few_arguments(
     x, _ = time_series_pair
 
     # When / Then
-    with pytest.raises(RuntimeError, match=re.escape("Expected 2 arguments (array, array)")):
+    with pytest.raises(TypeError):
         tb.edtd(x)
 
 
@@ -376,7 +376,7 @@ def test_edtd_raises_runtime_error_when_too_many_arguments(
     arg2 = "pupa"
 
     # When / Then
-    with pytest.raises(RuntimeError, match=re.escape("Expected 2 arguments (array, array)")):
+    with pytest.raises(TypeError):
         tb.edtd(x, y, arg1, arg2)
 
 
@@ -499,7 +499,7 @@ def test_pairwise_edtd_raises_runtime_error_when_too_few_arguments(
     _ = time_series_dataset
 
     # When / Then
-    with pytest.raises(RuntimeError, match="Expected 1 argument"):
+    with pytest.raises(TypeError):
         tb.pairwise_edtd()
 
 
@@ -512,7 +512,7 @@ def test_pairwise_edtd_raises_runtime_error_when_too_many_arguments(
     arg2 = "pupa"
 
     # When / Then
-    with pytest.raises(RuntimeError, match="Expected 1 argument"):
+    with pytest.raises(TypeError):
         tb.pairwise_edtd(dataset, arg1, arg2)
 
 
