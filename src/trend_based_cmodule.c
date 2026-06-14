@@ -248,7 +248,7 @@ static PyMethodDef trend_based_cmodule_methods[] = {
 
 static struct PyModuleDef trend_based_cmodule_module = {
     PyModuleDef_HEAD_INIT,
-    "trend_based_cmodule", 
+    "_trend_based_cmodule", 
     "Trend-Based Time-Series Distance Measures including "
     "Trend-Based Euklidean Distance, "
     "Derivative-Based Euklidean Distance.",
@@ -256,7 +256,7 @@ static struct PyModuleDef trend_based_cmodule_module = {
     trend_based_cmodule_methods
 };
 
-PyMODINIT_FUNC PyInit_trend_based() {
+PyMODINIT_FUNC PyInit__trend_based() {
     PyObject* mod = PyModule_Create(&trend_based_cmodule_module);
     if (!mod) return NULL;
     import_array(); 

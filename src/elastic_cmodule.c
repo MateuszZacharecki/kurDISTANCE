@@ -875,7 +875,7 @@ static PyMethodDef elastic_cmodule_methods[] = {
 
 static struct PyModuleDef elastic_cmodule_module = {
     PyModuleDef_HEAD_INIT,
-    "elastic_cmodule", 
+    "_elastic_cmodule", 
     "Elastic Time-Series Distance Measures including "
     "Dynamic Time Warping (DTW), "
     "Threshold-based and Metric Elastic Measures.",
@@ -883,7 +883,7 @@ static struct PyModuleDef elastic_cmodule_module = {
     elastic_cmodule_methods
 };
 
-PyMODINIT_FUNC PyInit_elastic() {
+PyMODINIT_FUNC PyInit__elastic() {
     PyObject* mod = PyModule_Create(&elastic_cmodule_module);
     if (!mod) return NULL;
     import_array(); 

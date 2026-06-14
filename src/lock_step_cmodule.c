@@ -822,7 +822,7 @@ static PyMethodDef lock_step_cmodule_methods[] = {
 
 static struct PyModuleDef lock_step_cmodule_module = {
     PyModuleDef_HEAD_INIT,
-    "lock_step_cmodule", 
+    "_lock_step_cmodule", 
     "Lock-Step Time-Series Distance Measures including "
     "Minkowski-based measures, L1 Functions, Intersection Functions, "
     "Inner Product Functions, Squared Chord Functions, Squared L2 Functions, "
@@ -831,7 +831,7 @@ static struct PyModuleDef lock_step_cmodule_module = {
     lock_step_cmodule_methods
 };
 
-PyMODINIT_FUNC PyInit_lock_step() {
+PyMODINIT_FUNC PyInit__lock_step() {
     PyObject* mod = PyModule_Create(&lock_step_cmodule_module);
     if (!mod) return NULL;
     import_array(); 
