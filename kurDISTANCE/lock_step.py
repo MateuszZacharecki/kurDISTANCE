@@ -368,7 +368,7 @@ def clark(X: np.ndarray, Y: np.ndarray) -> float:
     """
     return _lock_step.clark(X, Y)
 
-def neyman_chi_square(X: np.ndarray, Y: np.ndarray) -> float:
+def neyman_chisq(X: np.ndarray, Y: np.ndarray) -> float:
     """
     Computes the Neyman chi-square distance between two time-series.
 
@@ -379,9 +379,9 @@ def neyman_chi_square(X: np.ndarray, Y: np.ndarray) -> float:
     Returns:
         float: Distance value between X and Y.
     """
-    return _lock_step.neyman_chi_square(X, Y)
+    return _lock_step.neyman_chisq(X, Y)
 
-def pearson_chi_square(X: np.ndarray, Y: np.ndarray) -> float:
+def pearson_chisq(X: np.ndarray, Y: np.ndarray) -> float:
     """
     Computes the Pearson chi-square distance between two time-series.
 
@@ -392,9 +392,9 @@ def pearson_chi_square(X: np.ndarray, Y: np.ndarray) -> float:
     Returns:
         float: Distance value between X and Y.
     """
-    return _lock_step.pearson_chi_square(X, Y)
+    return _lock_step.pearson_chisq(X, Y)
 
-def squared_chi_square(X: np.ndarray, Y: np.ndarray) -> float:
+def squared_chisq(X: np.ndarray, Y: np.ndarray) -> float:
     """
     Computes the Squared chi-square distance between two time-series.
 
@@ -405,7 +405,7 @@ def squared_chi_square(X: np.ndarray, Y: np.ndarray) -> float:
     Returns:
         float: Distance value between X and Y.
     """
-    return _lock_step.squared_chi_square(X, Y)
+    return _lock_step.squared_chisq(X, Y)
 
 def divergence(X: np.ndarray, Y: np.ndarray) -> float:
     """
@@ -420,7 +420,7 @@ def divergence(X: np.ndarray, Y: np.ndarray) -> float:
     """
     return _lock_step.divergence(X, Y)
 
-def additive_symmetric_chi_square(X: np.ndarray, Y: np.ndarray) -> float:
+def additive_symmetric_chisq(X: np.ndarray, Y: np.ndarray) -> float:
     """
     Computes the Additive Symmetric chi-square distance between two time-series.
 
@@ -431,9 +431,9 @@ def additive_symmetric_chi_square(X: np.ndarray, Y: np.ndarray) -> float:
     Returns:
         float: Distance value between X and Y.
     """
-    return _lock_step.additive_symmetric_chi_square(X, Y)
+    return _lock_step.additive_symmetric_chisq(X, Y)
 
-def probabilistic_symmetric_chi_square(X: np.ndarray, Y: np.ndarray) -> float:
+def probabilistic_symmetric_chisq(X: np.ndarray, Y: np.ndarray) -> float:
     """
     Computes the Probabilistic Symmetric chi-square distance between two time-series.
 
@@ -444,7 +444,7 @@ def probabilistic_symmetric_chi_square(X: np.ndarray, Y: np.ndarray) -> float:
     Returns:
         float: Distance value between X and Y.
     """
-    return _lock_step.probabilistic_symmetric_chi_square(X, Y)
+    return _lock_step.probabilistic_symmetric_chisq(X, Y)
 
 def kullback_leibler(X: np.ndarray, Y: np.ndarray) -> float:
     """
@@ -576,7 +576,7 @@ def emanon_4(X: np.ndarray, Y: np.ndarray) -> float:
     """
     return _lock_step.emanon_4(X, Y)
 
-def max_symmetric_chi_square(X: np.ndarray, Y: np.ndarray) -> float:
+def max_symmetric_chisq(X: np.ndarray, Y: np.ndarray) -> float:
     """
     Computes the Max-Symmetric chi-square distance between two time-series.
 
@@ -587,9 +587,9 @@ def max_symmetric_chi_square(X: np.ndarray, Y: np.ndarray) -> float:
     Returns:
         float: Distance value between X and Y.
     """
-    return _lock_step.max_symmetric_chi_square(X, Y)
+    return _lock_step.max_symmetric_chisq(X, Y)
 
-def min_symmetric_chi_square(X: np.ndarray, Y: np.ndarray) -> float:
+def min_symmetric_chisq(X: np.ndarray, Y: np.ndarray) -> float:
     """
     Computes the Min-Symmetric chi-square distance between two time-series.
 
@@ -600,7 +600,7 @@ def min_symmetric_chi_square(X: np.ndarray, Y: np.ndarray) -> float:
     Returns:
         float: Distance value between X and Y.
     """
-    return _lock_step.min_symmetric_chi_square(X, Y)
+    return _lock_step.min_symmetric_chisq(X, Y)
 
 def taneja(X: np.ndarray, Y: np.ndarray) -> float:
     """
@@ -980,7 +980,7 @@ def pairwise_clark(X: np.ndarray) -> np.ndarray:
     """
     return _lock_step.pairwise_clark(X)
 
-def pairwise_neyman_chi_square(X: np.ndarray) -> np.ndarray:
+def pairwise_neyman_chisq(X: np.ndarray) -> np.ndarray:
     """
     Computes the pairwise Neyman chi-square distance between all pairs of time-series in the dataset.
 
@@ -990,9 +990,9 @@ def pairwise_neyman_chi_square(X: np.ndarray) -> np.ndarray:
     Returns:
         np.ndarray: Distance matrix of shape (n_samples, n_samples).
     """
-    return _lock_step.pairwise_neyman_chi_square(X)
+    return _lock_step.pairwise_neyman_chisq(X)
 
-def pairwise_pearson_chi_square(X: np.ndarray) -> np.ndarray:
+def pairwise_pearson_chisq(X: np.ndarray) -> np.ndarray:
     """
     Computes the pairwise Pearson chi-square distance between all pairs of time-series in the dataset.
 
@@ -1002,9 +1002,9 @@ def pairwise_pearson_chi_square(X: np.ndarray) -> np.ndarray:
     Returns:
         np.ndarray: Distance matrix of shape (n_samples, n_samples).
     """
-    return _lock_step.pairwise_pearson_chi_square(X)
+    return _lock_step.pairwise_pearson_chisq(X)
 
-def pairwise_squared_chi_square(X: np.ndarray) -> np.ndarray:
+def pairwise_squared_chisq(X: np.ndarray) -> np.ndarray:
     """
     Computes the pairwise Squared chi-square distance between all pairs of time-series in the dataset.
 
@@ -1014,7 +1014,7 @@ def pairwise_squared_chi_square(X: np.ndarray) -> np.ndarray:
     Returns:
         np.ndarray: Distance matrix of shape (n_samples, n_samples).
     """
-    return _lock_step.pairwise_squared_chi_square(X)
+    return _lock_step.pairwise_squared_chisq(X)
 
 def pairwise_divergence(X: np.ndarray) -> np.ndarray:
     """
@@ -1028,7 +1028,7 @@ def pairwise_divergence(X: np.ndarray) -> np.ndarray:
     """
     return _lock_step.pairwise_divergence(X)
 
-def pairwise_additive_symmetric_chi_square(X: np.ndarray) -> np.ndarray:
+def pairwise_additive_symmetric_chisq(X: np.ndarray) -> np.ndarray:
     """
     Computes the pairwise Additive Symmetric chi-square distance between all pairs of time-series in the dataset.
 
@@ -1038,9 +1038,9 @@ def pairwise_additive_symmetric_chi_square(X: np.ndarray) -> np.ndarray:
     Returns:
         np.ndarray: Distance matrix of shape (n_samples, n_samples).
     """
-    return _lock_step.pairwise_additive_symmetric_chi_square(X)
+    return _lock_step.pairwise_additive_symmetric_chisq(X)
 
-def pairwise_probabilistic_symmetric_chi_square(X: np.ndarray) -> np.ndarray:
+def pairwise_probabilistic_symmetric_chisq(X: np.ndarray) -> np.ndarray:
     """
     Computes the pairwise Probabilistic Symmetric chi-square distance between all pairs of time-series in the dataset.
 
@@ -1050,7 +1050,7 @@ def pairwise_probabilistic_symmetric_chi_square(X: np.ndarray) -> np.ndarray:
     Returns:
         np.ndarray: Distance matrix of shape (n_samples, n_samples).
     """
-    return _lock_step.pairwise_probabilistic_symmetric_chi_square(X)
+    return _lock_step.pairwise_probabilistic_symmetric_chisq(X)
 
 def pairwise_kullback_leibler(X: np.ndarray) -> np.ndarray:
     """
@@ -1172,7 +1172,7 @@ def pairwise_emanon_4(X: np.ndarray) -> np.ndarray:
     """
     return _lock_step.pairwise_emanon_4(X)
 
-def pairwise_max_symmetric_chi_square(X: np.ndarray) -> np.ndarray:
+def pairwise_max_symmetric_chisq(X: np.ndarray) -> np.ndarray:
     """
     Computes the pairwise Max-Symmetric chi-square distance between all pairs of time-series in the dataset.
 
@@ -1182,9 +1182,9 @@ def pairwise_max_symmetric_chi_square(X: np.ndarray) -> np.ndarray:
     Returns:
         np.ndarray: Distance matrix of shape (n_samples, n_samples).
     """
-    return _lock_step.pairwise_max_symmetric_chi_square(X)
+    return _lock_step.pairwise_max_symmetric_chisq(X)
 
-def pairwise_min_symmetric_chi_square(X: np.ndarray) -> np.ndarray:
+def pairwise_min_symmetric_chisq(X: np.ndarray) -> np.ndarray:
     """
     Computes the pairwise Min-Symmetric chi-square distance between all pairs of time-series in the dataset.
 
@@ -1194,7 +1194,7 @@ def pairwise_min_symmetric_chi_square(X: np.ndarray) -> np.ndarray:
     Returns:
         np.ndarray: Distance matrix of shape (n_samples, n_samples).
     """
-    return _lock_step.pairwise_min_symmetric_chi_square(X)
+    return _lock_step.pairwise_min_symmetric_chisq(X)
 
 def pairwise_taneja(X: np.ndarray) -> np.ndarray:
     """
