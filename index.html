@@ -3,16 +3,16 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Features" href="features.html">
         <link rel="prefetch" href="_static/logo.png" as="image">
         <link rel="prefetch" href="_static/logo.png" as="image">
 
     <!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>&lt;no title&gt;</title>
+        <title>kurDISTANCE</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=4523a7ca" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=f222a577" />
     
     
 
@@ -39,6 +39,9 @@
   --color-brand-content: #c19a6b;
   --color-sidebar-background: #1e1a19;
   --color-background-primary: #121110;
+  --color-sidebar-link-text: #c19a6b;
+  --color-sidebar-caption-text: #c19a6b;
+  --color-sidebar-brand-text: #c19a6b;
   
     }
     @media (prefers-color-scheme: dark) {
@@ -49,6 +52,9 @@
   --color-brand-content: #c19a6b;
   --color-sidebar-background: #1e1a19;
   --color-background-primary: #121110;
+  --color-sidebar-link-text: #c19a6b;
+  --color-sidebar-caption-text: #c19a6b;
+  --color-sidebar-brand-text: #c19a6b;
   
       }
     }
@@ -213,7 +219,20 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  
+  <p class="caption" role="heading"><span class="caption-text">Project Details:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="features.html">Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bibliography.html">Bibliography</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Full API Reference:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="api_elastic.html">Elastic Measures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api_lock_step.html">Lock-step Measures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api_trend_based.html">Trend-Based Measures</a></li>
+</ul>
+
 </div>
 </div>
 
@@ -250,15 +269,109 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <div class="toctree-wrapper compound">
+          <section id="kurdistance">
+<h1>kurDISTANCE<a class="headerlink" href="#kurdistance" title="Link to this heading">¶</a></h1>
+<p>A Python package written in C for computing time-series distance measures.</p>
+<p><strong>kurDISTANCE</strong> is a high-performance Python package for computing time series distance metrics. The core computational logic is implemented in C to ensure maximum speed and memory efficiency.</p>
+<p>The package consists of functions for computing 58 different time-series distance metrics, divided into 3 modules based on their type. Besides applying for two time-series arrays, kurDISTANCE allows the user to compute distances pairwisely for all signals in an input dataset. For elastic measures, the user receives both the distance and a cost matrix, which can be input in the <code class="docutils literal notranslate"><span class="pre">best_path</span></code> function for finding the optimal warping path.</p>
+<p>All elastic and lock-step metrics are implemented and described according to the paper <em>A Survey on Time-Series Distance Measures</em> <a class="footnote-reference brackets" href="#id3" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. Trend-Based Euclidean Distance and the proposed Derivative-Based Euclidean Distance are distinguished in a separate module as they are described in my master’s thesis <em>Interpretable time series classification for brain activity</em> <a class="footnote-reference brackets" href="#id4" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>.</p>
+</section>
+<section id="features">
+<h1>Features<a class="headerlink" href="#features" title="Link to this heading">¶</a></h1>
+<ul class="simple">
+<li><p><strong>Elastic Measures:</strong> Dynamic Time Warping (DTW), Longest Common Subsequence (LCSS), Edit Distance on Real Sequences (EDR), Edit Distance with Real Penalty (ERP), Move-Split-Merge (MSM), Time Warp Edit Distance (TWED), Sequence Weighted Alignment (SWALE), Best Path Extraction.</p></li>
+<li><dl class="simple">
+<dt><strong>Lock-step Measures:</strong> * <strong>Minkowski:</strong> Euclidean, Manhattan, Minkowski, Chebyshev,</dt><dd><ul>
+<li><p><strong>L1:</strong> Sorensen, Gower, Soergel, Kulczynski, Canberra, Lorentzian,</p></li>
+<li><p><strong>Intersection:</strong> Intersection, Wave Hedges, Czekanowski, Motyka, Tanimoto,</p></li>
+<li><p><strong>Inner Product:</strong> Inner Product, Harmonic Mean, Kumar-Hassebrook, Jaccard, Cosine, Dice,</p></li>
+<li><p><strong>Square Chord:</strong> Fidelity, Bhattacharyya, Squared-chord, Hellinger, Matusita,</p></li>
+<li><p><strong>Squared L2:</strong> Squared Euclidean, Clark, Neyman Chi-Square, Pearson Chi-Square, Squared Chi-Square, Divergence, Additive Symmetric Chi-Square, Probabilistic Symmetric Chi-Square,</p></li>
+<li><p><strong>Entropy:</strong> Kullback-Leibler, Jeffreys, K Divergence, Topsoe, Jensen Shannon, Jensen Difference,</p></li>
+<li><p><strong>Vicissitude:</strong> Vicis-Wave Hedges, Emanon 2, Emanon 3, Emanon 4, Max-Symmetric Chi-Square, Min-Symmetric Chi-Square.</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><p><strong>Trend-Based Measures:</strong> Trend-Based Euclidean Distance, Derivative-Based Euclidean Distance.</p></li>
+</ul>
+</section>
+<section id="installation">
+<h1>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h1>
+<p>To build and install the package locally from source, clone the repository and run:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/MateuszZacharecki/kurDISTANCE.git
+<span class="nb">cd</span><span class="w"> </span>kurDISTANCE
+pip<span class="w"> </span>install<span class="w"> </span>.
+</pre></div>
 </div>
+<p>or:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>setup.py<span class="w"> </span>sdist
+pip<span class="w"> </span>install<span class="w"> </span>kurDISTANCE-1.0.0.tar.gz
+</pre></div>
+</div>
+</section>
+<section id="quickstart">
+<h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h1>
+<p>Here is an example demonstrating how to compute the Dynamic Time Warping (DTW) distance and cost matrix between two 1D NumPy arrays:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kurDISTANCE</span><span class="w"> </span><span class="kn">import</span> <span class="n">elastic</span>
+
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+
+<span class="n">distance</span><span class="p">,</span> <span class="n">cost_matrix</span> <span class="o">=</span> <span class="n">elastic</span><span class="o">.</span><span class="n">dtw</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;DTW Distance: </span><span class="si">{</span><span class="n">distance</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Cost Matrix:</span><span class="se">\n</span><span class="si">{</span><span class="n">cost_matrix</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Expected Output:</strong></p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>DTW Distance: 1.0
+Cost Matrix:
+[[0. 0. 1. 5. 6.]
+ [1. 1. 0. 1. 1.]
+ [5. 5. 1. 0. 1.]
+ [6. 6. 1. 1. 0.]
+ [6. 6. 2. 5. 1.]]
+</pre></div>
+</div>
+</section>
+<section id="bibliography">
+<h1>Bibliography<a class="headerlink" href="#bibliography" title="Link to this heading">¶</a></h1>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="id3" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<ol class="upperalpha simple" start="10">
+<li><p>Paparrizos, H. Li, F. Yang, K. Wu, J. E. D’Hondt, O. Papapetrou, <em>A Survey on Time-Series Distance Measures</em>, arXiv:2412.20574, 2024, 1–41.</p></li>
+</ol>
+</aside>
+<aside class="footnote brackets" id="id4" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">2</a><span class="fn-bracket">]</span></span>
+<ol class="upperalpha simple" start="13">
+<li><p>Zacharecki, <em>Interpretowalny model klasyfikacji szeregów czasowych do analizy aktywności mózgu</em>, Praca magisterska, Wydział Matematyki i Nauk Informacyjnych, Politechnika Warszawska, Warszawa, 2026.</p></li>
+</ol>
+</aside>
+</aside>
+<div class="toctree-wrapper compound">
+</div>
+<div class="toctree-wrapper compound">
+</div>
+</section>
 
         </article>
       </div>
       <footer>
         
         <div class="related-pages">
-          
+          <a class="next-page" href="features.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Features</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
           
         </div>
         <div class="bottom-of-page">

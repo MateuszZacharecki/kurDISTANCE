@@ -1,6 +1,11 @@
 h1, h2 {
-    color: #4e342e !important;
+    color: #4e342e !important; /* Ciemny brąz z logo */
     font-weight: bold;
+}
+
+[data-theme="dark"] h1, 
+[data-theme="dark"] h2 {
+    color: #c19a6b !important;
 }
 
 .sidebar-brand {
