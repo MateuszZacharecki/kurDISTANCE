@@ -1,0 +1,8 @@
+h1, h2 {
+    color: #4e342e !important;
+    font-weight: bold;
+}
+
+.sidebar-brand {
+    padding-top: 1.5rem;
+}
