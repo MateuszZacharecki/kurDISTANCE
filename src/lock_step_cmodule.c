@@ -907,14 +907,13 @@ static PyObject* py_acd(PyObject* self, PyObject* args)
     
     const double* x = PyArray_DATA(_x);
     const double* y = PyArray_DATA(_y);
-    size_t n_x = PyArray_SIZE(_x);
-    size_t n_y = PyArray_SIZE(_y);
-    for (size_t i=0; i<n_x; i++) {
+    size_t n = PyArray_SIZE(_x);
+    for (size_t i=0; i<n; i++) {
         if (isnan(x[i])) {
             return PyErr_Format(PyExc_ValueError, "Expected arrays with non-NA values");
         }
     }
-    for (size_t j=0; j<n_y; j++) {
+    for (size_t j=0; j<n; j++) {
         if (isnan(y[j])) {
             return PyErr_Format(PyExc_ValueError, "Expected arrays with non-NA values");
         }
@@ -936,7 +935,7 @@ static PyObject* py_acd(PyObject* self, PyObject* args)
     else if (max_lag > n)
         return PyErr_Format(PyExc_ValueError, "Parameter 'max_lag' must be less than or equal to the size of arrays");
 
-    return acd(x, y, n, max_lag);
+    return PyFloat_FromDouble(acd(x, y, n, max_lag));
 }
 
 static PyObject* py_pairwise_acd(PyObject* self, PyObject* args) { 
@@ -981,8 +980,6 @@ static PyObject* py_pairwise_acd(PyObject* self, PyObject* args) {
 
     else if (max_lag > n)
         return PyErr_Format(PyExc_ValueError, "Parameter 'max_lag' must be less than or equal to the size of arrays");
-
-    return acd(x, y, n, max_lag);
 
     npy_intp dims[2] = {n, n};
     PyObject* py_dists = PyArray_SimpleNew(2, dims, NPY_DOUBLE);
@@ -1050,7 +1047,7 @@ static PyObject* py_md(PyObject* self, PyObject* args)
         }
     }
 
-    return md(x, y, n_x, n_y);
+    return PyFloat_FromDouble(md(x, y, n_x, n_y));
 }
 
 static PyObject* py_pairwise_md(PyObject* self, PyObject* args) {
