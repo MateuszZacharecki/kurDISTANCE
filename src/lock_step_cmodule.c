@@ -453,14 +453,19 @@ double pcc(const double* x, const double* y, size_t n) {
 }
 
 double acd(const double* x, const double* y, size_t n, size_t max_lag) {
-    double R_x[max_lag];
-    double R_y[max_lag];
+    double* R_x = malloc(max_lag * sizeof(double));
+    double* R_y = malloc(max_lag * sizeof(double));
     double mean_x = 0.0;
     double mean_y = 0.0;
     double var_x = 0.0;
     double var_y = 0.0;
     double cov_x = 0.0;
     double cov_y = 0.0;
+    if (R_x == NULL || R_y == NULL) {
+        free(R_x);
+        free(R_y);
+        return 0.0;
+    }
     for (size_t i=0; i<n; i++) {
         mean_x += x[i];
         mean_y += y[i];
@@ -486,7 +491,10 @@ double acd(const double* x, const double* y, size_t n, size_t max_lag) {
         if (var_y == 0.0) R_y[tau] = 0;
         else R_y[tau] = cov_y / var_y;
     }
-    return euclidean(R_x, R_y, max_lag);
+    double result = euclidean(R_x, R_y, max_lag);
+    free(R_x);
+    free(R_y);
+    return result;
 }
 
 double md(const double* x, const double* y, size_t n_x, size_t n_y) {
@@ -495,10 +503,16 @@ double md(const double* x, const double* y, size_t n_x, size_t n_y) {
     double max = x[0];
     size_t u;
     size_t v;
-    size_t trans_counts[num][num];
-    size_t state_counts[num];
-    double trans_prob[num][num];
+    size_t* trans_counts = malloc(num * num * sizeof(size_t));
+    size_t* state_counts = malloc(num * sizeof(size_t));
+    double* trans_prob = malloc(num * num * sizeof(double));
     double likelihood_score = 1.0;
+    if (trans_counts == NULL || state_counts == NULL || trans_prob == NULL) {
+        free(trans_counts);
+        free(state_counts);
+        free(trans_prob);
+        return 0.0;
+    }
     for (size_t i=0; i<n_x; i++) {
         if (x[i] < min) min = x[i];
         if (x[i] > max) max = x[i];
@@ -512,7 +526,7 @@ double md(const double* x, const double* y, size_t n_x, size_t n_y) {
     for (size_t i=0; i<num; i++) {
         state_counts[i] = 0;
         for (size_t j=0; j<num; j++) {
-            trans_counts[i][j] = 0;
+            trans_counts[i * num + j] = 0;
         }
     }
     for (size_t i=0; i<n_x-1; i++) {
@@ -526,12 +540,12 @@ double md(const double* x, const double* y, size_t n_x, size_t n_y) {
         v = (size_t)((x[i+1] - min) / (max - min) * num);
         if (v >= num) v = num - 1;
         if (v < 0) v = 0;
-        trans_counts[u][v]++;
+        trans_counts[u * num + v]++;
         state_counts[u]++;
     }
     for (size_t i=0; i<num; i++) {
         for (size_t j=0; j<num; j++) {
-            trans_prob[i][j] = (double)(trans_counts[i][j] + 1) / (state_counts[i] + num);
+            trans_prob[i * num + j] = (double)(trans_counts[i * num + j] + 1) / (state_counts[i] + num);
         }
     }
     for (size_t i=0; i<n_y-1; i++) {
@@ -545,8 +559,11 @@ double md(const double* x, const double* y, size_t n_x, size_t n_y) {
         v = (size_t)((y[i+1] - min) / (max - min) * num);
         if (v >= num) v = num - 1;
         if (v < 0) v = 0;
-        likelihood_score *= trans_prob[u][v];
+        likelihood_score *= trans_prob[u * num + v];
     }
+    free(trans_counts);
+    free(state_counts);
+    free(trans_prob);
     return (1.0 / (likelihood_score + 0.0000001)) - 1.0;
 }
 
@@ -870,8 +887,6 @@ static PyObject* py_acd(PyObject* self, PyObject* args)
     PyObject *args0 = NULL;
     PyObject *args1 = NULL;
     PyObject *args2 = NULL;
-    
-    size_t max_lag = 10 * _log()
 
     if (!PyArg_ParseTuple(args, "OO|d", &args0, &args1, &args2))
         return NULL;
@@ -907,7 +922,7 @@ static PyObject* py_acd(PyObject* self, PyObject* args)
 
     size_t max_lag = 0;
     if (args2 == NULL || args2 == Py_None) {
-        max_lag = (size_t)(10.0 * _log10((double)n));
+        max_lag = (size_t)(10.0 * _log((double)n) / 2.30258509299404568402);
     } 
     else {
         if (!PyLong_Check(args2))
@@ -918,7 +933,7 @@ static PyObject* py_acd(PyObject* self, PyObject* args)
     if (max_lag < 1)
         return PyErr_Format(PyExc_ValueError, "Parameter 'max_lag' must be greater than or equal to 1");
 
-    elif (max_lag > n)
+    else if (max_lag > n)
         return PyErr_Format(PyExc_ValueError, "Parameter 'max_lag' must be less than or equal to the size of arrays");
 
     return acd(x, y, n, max_lag);
@@ -953,7 +968,7 @@ static PyObject* py_pairwise_acd(PyObject* self, PyObject* args) {
 
     size_t max_lag = 0;
     if (args1 == NULL || args1 == Py_None) {
-        max_lag = (size_t)(10.0 * _log10((double)n));
+        max_lag = (size_t)(10.0 * _log((double)n) / 2.30258509299404568402);
     } 
     else {
         if (!PyLong_Check(args1))
@@ -964,7 +979,7 @@ static PyObject* py_pairwise_acd(PyObject* self, PyObject* args) {
     if (max_lag < 1)
         return PyErr_Format(PyExc_ValueError, "Parameter 'max_lag' must be greater than or equal to 1");
 
-    elif (max_lag > n)
+    else if (max_lag > n)
         return PyErr_Format(PyExc_ValueError, "Parameter 'max_lag' must be less than or equal to the size of arrays");
 
     return acd(x, y, n, max_lag);
