@@ -32,10 +32,10 @@ double manhattan(const double* x, const double* y, size_t n) {
     return dist;
 }
 
-double minkowski(const double* x, const double* y, size_t n, size_t p) {
+double minkowski(const double* x, const double* y, size_t n, double p) {
     double dist = 0.0;
     for (size_t i=0; i<n; i++) dist += _pow(_abs(x[i] - y[i]), p);
-    return _sqrt_p(dist, p);
+    return _pow(dist, 1.0 / p);
 }
 
 double chebyshev(const double* x, const double* y, size_t n) {
@@ -403,6 +403,154 @@ double avg_l1_linf(const double* x, const double* y, size_t n) {
 }
 
 
+// Category: Other
+
+double dissim(const double* x, const double* y, size_t n) {
+    double total_integral = 0.0;
+    for (size_t k=0; k<n-1; k++) {
+        double x0 = x[k];
+        double x1 = x[k+1];
+        double y0 = y[k];
+        double y1 = y[k+1];
+        double u = x1 - x0;
+        double v = y1 - y0;
+        double d0 = x0 - y0;
+        double dv = u - v;
+        double c = d0 * d0;
+        double b = 2.0 * d0 * dv;
+        double a = dv * dv;
+        size_t sub_steps = 10;
+        double dt_sub = 1.0 / sub_steps;
+        double interval_sum = 0.5 * (_sqrt(c) + _sqrt(a + b + c));
+        for (size_t i=1; i<sub_steps; i++) {
+            double t = i * dt_sub;
+            double val = (a * t * t) + (b * t) + c;
+            interval_sum += _sqrt(val);
+        }
+        total_integral += interval_sum * dt_sub;
+    }
+    return total_integral;
+}
+
+double pcc(const double* x, const double* y, size_t n) {
+    double mean_x = 0.0;
+    double mean_y = 0.0;
+    double el1 = 0.0;
+    double el2 = 0.0;
+    double el3 = 0.0;
+    for (size_t i=0; i<n; i++) {
+        mean_x += x[i];
+        mean_y += y[i];
+    }
+    mean_x = mean_x / n;
+    mean_y = mean_y / n;
+    for (size_t i=0; i<n; i++) {
+        el1 += ((x[i] - mean_x) * (y[i] - mean_y));
+        el2 += _square(x[i] - mean_x);
+        el3 += _square(y[i] - mean_y);
+    }
+    return el1 / (_sqrt(el2) * _sqrt(el3));
+}
+
+double acd(const double* x, const double* y, size_t n, size_t max_lag) {
+    double R_x[max_lag];
+    double R_y[max_lag];
+    double mean_x = 0.0;
+    double mean_y = 0.0;
+    double var_x = 0.0;
+    double var_y = 0.0;
+    double cov_x = 0.0;
+    double cov_y = 0.0;
+    for (size_t i=0; i<n; i++) {
+        mean_x += x[i];
+        mean_y += y[i];
+    }
+    mean_x = mean_x / n;
+    mean_y = mean_y / n;
+    for (size_t i=0; i<n; i++) {
+        var_x = _square(x[i] - mean_x);
+        var_y = _square(y[i] - mean_y);
+    }
+    var_x = var_x / n;
+    var_y = var_y / n;
+    for (size_t tau=0; tau<max_lag; tau++) {
+        size_t count = n - tau;
+        for (size_t i=0; i<count; i++) {
+            cov_x += (x[i] - mean_x) * (x[i + tau] - mean_x);
+            cov_y += (y[i] - mean_y) * (y[i + tau] - mean_y);
+        }
+        cov_x /= count;
+        cov_y /= count;
+        if (var_x == 0.0) R_x[tau] = 0;
+        else R_x[tau] = cov_x / var_x;
+        if (var_y == 0.0) R_y[tau] = 0;
+        else R_y[tau] = cov_y / var_y;
+    }
+    return euclidean(R_x, R_y, max_lag);
+}
+
+double md(const double* x, const double* y, size_t n_x, size_t n_y) {
+    size_t num = 5;
+    double min = x[0]; 
+    double max = x[0];
+    size_t u;
+    size_t v;
+    size_t trans_counts[num][num];
+    size_t state_counts[num];
+    double trans_prob[num][num];
+    double likelihood_score = 1.0;
+    for (size_t i=0; i<n_x; i++) {
+        if (x[i] < min) min = x[i];
+        if (x[i] > max) max = x[i];
+    }
+    for (size_t i=0; i<n_y; i++) {
+        if (y[i] < min) min = y[i];
+        if (y[i] > max) max = y[i];
+    }
+    min -= 0.0001;
+    max += 0.0001;
+    for (size_t i=0; i<num; i++) {
+        state_counts[i] = 0;
+        for (size_t j=0; j<num; j++) {
+            trans_counts[i][j] = 0;
+        }
+    }
+    for (size_t i=0; i<n_x-1; i++) {
+        if (max == min) {
+            u = 0;
+            v = 0;
+        }
+        u = (size_t)((x[i] - min) / (max - min) * num);
+        if (u >= num) u = num - 1;
+        if (u < 0) u = 0;
+        v = (size_t)((x[i+1] - min) / (max - min) * num);
+        if (v >= num) v = num - 1;
+        if (v < 0) v = 0;
+        trans_counts[u][v]++;
+        state_counts[u]++;
+    }
+    for (size_t i=0; i<num; i++) {
+        for (size_t j=0; j<num; j++) {
+            trans_prob[i][j] = (double)(trans_counts[i][j] + 1) / (state_counts[i] + num);
+        }
+    }
+    for (size_t i=0; i<n_y-1; i++) {
+        if (max == min) {
+            u = 0;
+            v = 0;
+        }
+        u = (size_t)((y[i] - min) / (max - min) * num);
+        if (u >= num) u = num - 1;
+        if (u < 0) u = 0;
+        v = (size_t)((y[i+1] - min) / (max - min) * num);
+        if (v >= num) v = num - 1;
+        if (v < 0) v = 0;
+        likelihood_score *= trans_prob[u][v];
+    }
+    return (1.0 / (likelihood_score + 0.0000001)) - 1.0;
+}
+
+
 // ============================================================================
 // PYTHON WRAPPER UTILITIES
 // ============================================================================
@@ -494,6 +642,8 @@ PY_DISTANCE_MEASURE(min_symmetric_chisq)
 PY_DISTANCE_MEASURE(taneja)
 PY_DISTANCE_MEASURE(kumar_johnson)
 PY_DISTANCE_MEASURE(avg_l1_linf)
+PY_DISTANCE_MEASURE(dissim)
+PY_DISTANCE_MEASURE(pcc)
 
 #if defined(_MSC_VER)
     #define OMP_PARALLEL_PRAGMA __pragma(omp parallel for schedule(dynamic) private(j, result))
@@ -604,6 +754,8 @@ PY_DISTANCE_PAIRWISE_MEASURE(min_symmetric_chisq)
 PY_DISTANCE_PAIRWISE_MEASURE(taneja)
 PY_DISTANCE_PAIRWISE_MEASURE(kumar_johnson)
 PY_DISTANCE_PAIRWISE_MEASURE(avg_l1_linf)
+PY_DISTANCE_PAIRWISE_MEASURE(dissim)
+PY_DISTANCE_PAIRWISE_MEASURE(pcc)
 
 static PyObject* py_minkowski(PyObject* self, PyObject* args) {
     if (PyTuple_Size(args) != 3)
@@ -631,8 +783,8 @@ static PyObject* py_minkowski(PyObject* self, PyObject* args) {
     if (PyArray_SIZE(_x) != PyArray_SIZE(_y))
         return PyErr_Format(PyExc_ValueError, "Expected same size arrays");
 
-    if (!PyLong_Check(args2))
-        return PyErr_Format(PyExc_TypeError, "Parameter 'p' must be an integer, got '%s'", Py_TYPE(args2)->tp_name);
+    if (!PyFloat_Check(args2) && !PyLong_Check(args2))
+        return PyErr_Format(PyExc_TypeError, "Parameter 'p' must be a float or integer, got '%s'", Py_TYPE(args2)->tp_name);
 
     const double* x = PyArray_DATA(_x);
     const double* y = PyArray_DATA(_y);
@@ -643,9 +795,9 @@ static PyObject* py_minkowski(PyObject* self, PyObject* args) {
         }
     }
 
-    double p = PyLong_AsSize_t(args2);
+    double p = PyFloat_AsDouble(args2);
     if (PyErr_Occurred()) return NULL;
-    if (p < 1)
+    if (p < 1.0)
         return PyErr_Format(PyExc_ValueError, "Parameter 'p' must be greater than or equal to 1");
 
     return PyFloat_FromDouble(minkowski(x, y, n, p)); 
@@ -669,13 +821,13 @@ static PyObject* py_pairwise_minkowski(PyObject* self, PyObject* args) {
     if (!PyArray_IS_C_CONTIGUOUS(_D))
         return PyErr_Format(PyExc_RuntimeError, "Expected a 2D contiguous array");
 
-    if (!PyLong_Check(args1))
-        return PyErr_Format(PyExc_TypeError, "Parameter 'p' must be an integer, got '%s'", Py_TYPE(args1)->tp_name);
+    if (!PyFloat_Check(args1) &&!PyLong_Check(args1))
+        return PyErr_Format(PyExc_TypeError, "Parameter 'p' must be a float or integer, got '%s'", Py_TYPE(args1)->tp_name);
 
     const double* D = PyArray_DATA(_D);
-    double p = PyLong_AsSize_t(args1);
+    double p = PyFloat_AsDouble(args1);
     if (PyErr_Occurred()) return NULL;
-    if (p < 1)
+    if (p < 1.0)
         return PyErr_Format(PyExc_ValueError, "Parameter 'p' must be greater than or equal to 1");
     size_t n = PyArray_DIM(_D, 0);
     size_t len = PyArray_DIM(_D, 1);
@@ -712,6 +864,234 @@ static PyObject* py_pairwise_minkowski(PyObject* self, PyObject* args) {
 
     return py_dists;
 }
+
+static PyObject* py_acd(PyObject* self, PyObject* args) 
+{
+    PyObject *args0 = NULL;
+    PyObject *args1 = NULL;
+    PyObject *args2 = NULL;
+    
+    size_t max_lag = 10 * _log()
+
+    if (!PyArg_ParseTuple(args, "OO|d", &args0, &args1, &args2))
+        return NULL;
+    
+    if (!PyArray_Check(args0) || !PyArray_Check(args1))
+        return PyErr_Format(PyExc_RuntimeError, "Expected numpy arrays");
+
+    const PyArrayObject* _x = (const PyArrayObject*)args0;
+    const PyArrayObject* _y = (const PyArrayObject*)args1;
+    if (PyArray_NDIM(_x) != 1 || PyArray_NDIM(_y) != 1)
+        return PyErr_Format(PyExc_TypeError, "Expected 1D numpy arrays");
+
+    if (PyArray_TYPE(_x) != NPY_DOUBLE || PyArray_TYPE(_y) != NPY_DOUBLE)
+        return PyErr_Format(PyExc_RuntimeError, "Expected numpy double-typed arrays");
+
+    if (!PyArray_IS_C_CONTIGUOUS(_x) || !PyArray_IS_C_CONTIGUOUS(_y))
+        return PyErr_Format(PyExc_RuntimeError, "Expected contiguous arrays");
+    
+    const double* x = PyArray_DATA(_x);
+    const double* y = PyArray_DATA(_y);
+    size_t n_x = PyArray_SIZE(_x);
+    size_t n_y = PyArray_SIZE(_y);
+    for (size_t i=0; i<n_x; i++) {
+        if (isnan(x[i])) {
+            return PyErr_Format(PyExc_ValueError, "Expected arrays with non-NA values");
+        }
+    }
+    for (size_t j=0; j<n_y; j++) {
+        if (isnan(y[j])) {
+            return PyErr_Format(PyExc_ValueError, "Expected arrays with non-NA values");
+        }
+    }
+
+    size_t max_lag = 0;
+    if (args2 == NULL || args2 == Py_None) {
+        max_lag = (size_t)(10.0 * _log10((double)n));
+    } 
+    else {
+        if (!PyLong_Check(args2))
+            return PyErr_Format(PyExc_TypeError, "Parameter 'max_lag' must be an integer, got '%s'", Py_TYPE(args2)->tp_name);
+        max_lag = PyLong_AsSize_t(args2);
+    }
+    
+    if (max_lag < 1)
+        return PyErr_Format(PyExc_ValueError, "Parameter 'max_lag' must be greater than or equal to 1");
+
+    elif (max_lag > n)
+        return PyErr_Format(PyExc_ValueError, "Parameter 'max_lag' must be less than or equal to the size of arrays");
+
+    return acd(x, y, n, max_lag);
+}
+
+static PyObject* py_pairwise_acd(PyObject* self, PyObject* args) { 
+    PyObject *args0 = NULL;
+    PyObject *args1 = NULL;
+
+    if (!PyArg_ParseTuple(args, "O|d", &args0, &args1))
+        return NULL;
+
+    if (!PyArray_Check(args0) || PyArray_NDIM((PyArrayObject*)args0) != 2)
+        return PyErr_Format(PyExc_TypeError, "Expected a 2D numpy array");
+
+    const PyArrayObject* _D = (const PyArrayObject*)args0;
+    if (PyArray_TYPE(_D) != NPY_DOUBLE)
+        return PyErr_Format(PyExc_RuntimeError, "Expected a 2D numpy double-typed array");
+
+    if (!PyArray_IS_C_CONTIGUOUS(_D))
+        return PyErr_Format(PyExc_RuntimeError, "Expected a 2D contiguous array");
+        
+    const double* D = PyArray_DATA(_D);
+    size_t n = PyArray_DIM(_D, 0);
+    size_t len = PyArray_DIM(_D, 1);
+    size_t total = n * len;
+    for (size_t i=0; i<total; i++) {
+        if (isnan(D[i])) {
+            return PyErr_Format(PyExc_ValueError, "Expected a 2D array with non-NA values");
+        }
+    }
+
+    size_t max_lag = 0;
+    if (args1 == NULL || args1 == Py_None) {
+        max_lag = (size_t)(10.0 * _log10((double)n));
+    } 
+    else {
+        if (!PyLong_Check(args1))
+            return PyErr_Format(PyExc_TypeError, "Parameter 'max_lag' must be an integer, got '%s'", Py_TYPE(args1)->tp_name);
+        max_lag = PyLong_AsSize_t(args1);
+    }
+    
+    if (max_lag < 1)
+        return PyErr_Format(PyExc_ValueError, "Parameter 'max_lag' must be greater than or equal to 1");
+
+    elif (max_lag > n)
+        return PyErr_Format(PyExc_ValueError, "Parameter 'max_lag' must be less than or equal to the size of arrays");
+
+    return acd(x, y, n, max_lag);
+
+    npy_intp dims[2] = {n, n};
+    PyObject* py_dists = PyArray_SimpleNew(2, dims, NPY_DOUBLE);
+    if (!py_dists) return PyErr_NoMemory();
+    double* dist_matrix = PyArray_DATA((PyArrayObject*)py_dists);
+
+    int i;
+    int j;
+    double result;
+
+    Py_BEGIN_ALLOW_THREADS
+    
+    #pragma omp parallel for schedule(dynamic) private(j, result)
+    for (i=0; i<(int)n; i++) {
+        for (j=i; j<(int)n; j++) {
+            const double* x = D + (i * len);
+            const double* y = D + (j * len);
+            result = acd(x, y, len, max_lag);
+            dist_matrix[i * n + j] = result;
+            dist_matrix[j * n + i] = result;
+        }
+    }
+
+    Py_END_ALLOW_THREADS
+
+    return py_dists;
+}
+
+static PyObject* py_md(PyObject* self, PyObject* args)
+{
+    if (PyTuple_Size(args) != 2)
+        return PyErr_Format(PyExc_TypeError, "Expected 2 arguments");
+
+    PyObject* args0 = PyTuple_GetItem(args, 0);
+    PyObject* args1 = PyTuple_GetItem(args, 1);
+    if (!args0 || !args1) return NULL;
+
+    if (!PyArray_Check(args0) || !PyArray_Check(args1))
+        return PyErr_Format(PyExc_RuntimeError, "Expected numpy arrays");
+
+    const PyArrayObject* _x = (const PyArrayObject*)args0;
+    const PyArrayObject* _y = (const PyArrayObject*)args1;
+
+    if (PyArray_NDIM(_x) != 1 || PyArray_NDIM(_y) != 1)
+        return PyErr_Format(PyExc_TypeError, "Expected 1D numpy arrays");
+
+    if (PyArray_TYPE(_x) != NPY_DOUBLE || PyArray_TYPE(_y) != NPY_DOUBLE)
+        return PyErr_Format(PyExc_RuntimeError, "Expected numpy double-typed arrays");
+
+    if (!PyArray_IS_C_CONTIGUOUS(_x) || !PyArray_IS_C_CONTIGUOUS(_y))
+        return PyErr_Format(PyExc_RuntimeError, "Expected contiguous arrays");
+
+    const double* x = PyArray_DATA(_x);
+    const double* y = PyArray_DATA(_y);
+    size_t n_x = PyArray_SIZE(_x);
+    size_t n_y = PyArray_SIZE(_y);
+    for (size_t i=0; i<n_x; i++) {
+        if (isnan(x[i])) {
+            return PyErr_Format(PyExc_ValueError, "Expected arrays with non-NA values");
+        }
+    }
+    for (size_t j=0; j<n_y; j++) {
+        if (isnan(y[j])) {
+            return PyErr_Format(PyExc_ValueError, "Expected arrays with non-NA values");
+        }
+    }
+
+    return md(x, y, n_x, n_y);
+}
+
+static PyObject* py_pairwise_md(PyObject* self, PyObject* args) {
+    if (PyTuple_Size(args) != 1)
+        return PyErr_Format(PyExc_TypeError, "Expected 1 argument");
+
+    PyObject* args0 = PyTuple_GetItem(args, 0);
+    if (!args0) return NULL;
+
+    if (!PyArray_Check(args0) || PyArray_NDIM((PyArrayObject*)args0) != 2)
+        return PyErr_Format(PyExc_TypeError, "Expected a 2D numpy array");
+
+    const PyArrayObject* _D = (const PyArrayObject*)args0;
+    if (PyArray_TYPE(_D) != NPY_DOUBLE)
+        return PyErr_Format(PyExc_RuntimeError, "Expected a 2D numpy double-typed array");
+
+    if (!PyArray_IS_C_CONTIGUOUS(_D))
+        return PyErr_Format(PyExc_RuntimeError, "Expected a 2D contiguous array");
+
+    const double* D = PyArray_DATA(_D);
+    size_t n = PyArray_DIM(_D, 0);
+    size_t len = PyArray_DIM(_D, 1);
+    size_t total = n * len;
+    for (size_t i=0; i<total; i++) {
+        if (isnan(D[i])) {
+            return PyErr_Format(PyExc_ValueError, "Expected a 2D array with non-NA values");
+        }
+    }
+
+    npy_intp dims[2] = {n, n};
+    PyObject* py_dists = PyArray_SimpleNew(2, dims, NPY_DOUBLE);
+    if (!py_dists) return PyErr_NoMemory();
+    double* dist_matrix = PyArray_DATA((PyArrayObject*)py_dists);
+
+    int i;
+    int j;
+    double result;
+    
+    Py_BEGIN_ALLOW_THREADS
+
+    #pragma omp parallel for schedule(dynamic) private(j, result)
+    for (i=0; i<(int)n; i++) {
+        for (j=i; j<(int)n; j++) {
+            const double* x = D + (i * len);
+            const double* y = D + (j * len);
+            result = md(x, y, len, len);
+            dist_matrix[i * n + j] = result;
+            dist_matrix[j * n + i] = result;
+        }
+    }
+
+    Py_END_ALLOW_THREADS
+
+    return py_dists;
+}
+
 
 // ============================================================================
 // MODULE INITIALIZATION
@@ -816,6 +1196,10 @@ static PyMethodDef lock_step_cmodule_methods[] = {
     {"pairwise_taneja", py_pairwise_taneja, METH_VARARGS, "Calculate pairwise Taneja distance"},
     {"pairwise_kumar_johnson", py_pairwise_kumar_johnson, METH_VARARGS, "Calculate pairwise Kumar-Johnson distance"},
     {"pairwise_avg_l1_linf", py_pairwise_avg_l1_linf, METH_VARARGS, "Calculate pairwise Avg (L1, Linf) distance"},
+    {"pairwise_dissim", py_pairwise_dissim, METH_VARARGS, "Calculate pairwise DISSIM distance"},
+    {"pairwise_pcc", py_pairwise_pcc, METH_VARARGS, "Calculate pairwise PCC distance"},
+    {"pairwise_acd", py_pairwise_acd, METH_VARARGS, "Calculate pairwise ACD distance"},
+    {"pairwise_md", py_pairwise_md, METH_VARARGS, "Calculate pairwise MD distance"},
     {NULL, NULL, 0, NULL}
 };
 
@@ -825,7 +1209,7 @@ static struct PyModuleDef lock_step_cmodule_module = {
     "Lock-Step Time-Series Distance Measures including "
     "Minkowski-based measures, L1 Functions, Intersection Functions, "
     "Inner Product Functions, Squared Chord Functions, Squared L2 Functions, "
-    "Shannon's Entropy Functions, Vicissitude Functions, Combination Functions.",
+    "Shannon's Entropy Functions, Vicissitude Functions, Combination Functions, Other Functions.",
     -1,
     lock_step_cmodule_methods
 };

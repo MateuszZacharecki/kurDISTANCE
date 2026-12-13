@@ -71,6 +71,10 @@ from .lock_step import (
     taneja,
     kumar_johnson,
     avg_l1_linf,
+    dissim,
+    pcc,
+    acd,
+    md,
     pairwise_euclidean, 
     pairwise_manhattan,
     pairwise_minkowski,
@@ -119,7 +123,11 @@ from .lock_step import (
     pairwise_min_symmetric_chisq,
     pairwise_taneja,
     pairwise_kumar_johnson,
-    pairwise_avg_l1_linf
+    pairwise_avg_l1_linf,
+    pairwise_dissim,
+    pairwise_pcc,
+    pairwise_acd,
+    pairwise_md
 )
 
 __all__ = [
@@ -191,6 +199,10 @@ __all__ = [
     "taneja",
     "kumar_johnson",
     "avg_l1_linf",
+    "dissim",
+    "pcc",
+    "acd",
+    "md",
     "pairwise_euclidean", 
     "pairwise_manhattan",
     "pairwise_minkowski",
@@ -239,5 +251,9 @@ __all__ = [
     "pairwise_min_symmetric_chisq",
     "pairwise_taneja",
     "pairwise_kumar_johnson",
-    "pairwise_avg_l1_linf"
+    "pairwise_avg_l1_linf",
+    "pairwise_dissim",
+    "pairwise_pcc",
+    "pairwise_acd",
+    "pairwise_md"
 ]

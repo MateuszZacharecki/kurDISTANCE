@@ -27,7 +27,7 @@ def manhattan(X: np.ndarray, Y: np.ndarray) -> float:
     """
     return _lock_step.manhattan(X, Y)
 
-def minkowski(X: np.ndarray, Y: np.ndarray, p: int) -> float:
+def minkowski(X: np.ndarray, Y: np.ndarray, p: float) -> float:
     """
     Computes the Minkowski distance between two time-series.
     For p=1 it equals the Manhattan distance, 
@@ -36,7 +36,7 @@ def minkowski(X: np.ndarray, Y: np.ndarray, p: int) -> float:
     Args:
         X (np.ndarray): First time-series array of shape (n_features,).
         Y (np.ndarray): Second time-series array of shape (n_features,).
-        p (int): The order of the norm. Must be a natural positive number.
+        p (float): The order of the norm. Must be greater than or equal to 1.0.
 
     Returns:
         float: Distance value between X and Y.
@@ -641,6 +641,59 @@ def avg_l1_linf(X: np.ndarray, Y: np.ndarray) -> float:
     """
     return _lock_step.avg_l1_linf(X, Y)
 
+def dissim(X: np.ndarray, Y: np.ndarray) -> float:
+    """
+    Computes the Dissimilarity Metric distance between two time-series.
+
+    Args:
+        X (np.ndarray): First time-series array of shape (n_features,).
+        Y (np.ndarray): Second time-series array of shape (n_features,).
+
+    Returns:
+        float: Distance value between X and Y.
+    """
+    return _lock_step.dissim(X, Y)
+
+def pcc(X: np.ndarray, Y: np.ndarray) -> float:
+    """
+    Computes the Pearson Correlation Coefficient distance between two time-series.
+
+    Args:
+        X (np.ndarray): First time-series array of shape (n_features,).
+        Y (np.ndarray): Second time-series array of shape (n_features,).
+
+    Returns:
+        float: Distance value between X and Y.
+    """
+    return _lock_step.pcc(X, Y)
+
+def acd(X: np.ndarray, Y: np.ndarray, max_lag: int) -> float:
+    """
+    Computes the Autocorrelation distance between two time-series.
+
+    Args:
+        X (np.ndarray): First time-series array of shape (n_features,).
+        Y (np.ndarray): Second time-series array of shape (n_features,).
+        max_lag (int): Maximum number of lags.
+
+    Returns:
+        float: Distance value between X and Y.
+    """
+    return _lock_step.acd(X, Y, max_lag)
+
+def md(X: np.ndarray, Y: np.ndarray) -> float:
+    """
+    Computes the Markovian distance between two time-series.
+
+    Args:
+        X (np.ndarray): First time-series array of shape (n_features_X,).
+        Y (np.ndarray): Second time-series array of shape (n_features_Y,).
+
+    Returns:
+        float: Distance value between X and Y.
+    """
+    return _lock_step.md(X, Y)
+
 def pairwise_euclidean(X: np.ndarray) -> np.ndarray:
     """
     Computes the pairwise Euclidean distance between all pairs of time-series in the dataset.
@@ -665,7 +718,7 @@ def pairwise_manhattan(X: np.ndarray) -> np.ndarray:
     """
     return _lock_step.pairwise_manhattan(X)
 
-def pairwise_minkowski(X: np.ndarray, p: int) -> np.ndarray:
+def pairwise_minkowski(X: np.ndarray, p: float) -> np.ndarray:
     """
     Computes the pairwise Minkowski distance between all pairs of time-series in the dataset.
     For p=1 it equals the Manhattan distance, 
@@ -673,7 +726,7 @@ def pairwise_minkowski(X: np.ndarray, p: int) -> np.ndarray:
 
     Args:
         X (np.ndarray): Dataset of time-series of shape (n_samples, n_features).
-        p (int): The order of the norm. Must be a natural positive number.
+        p (float): The order of the norm. Must be greater than or equal to 1.0.
 
     Returns:
         np.ndarray: Distance matrix of shape (n_samples, n_samples).
@@ -1231,6 +1284,55 @@ def pairwise_avg_l1_linf(X: np.ndarray) -> np.ndarray:
         np.ndarray: Distance matrix of shape (n_samples, n_samples).
     """
     return _lock_step.pairwise_avg_l1_linf(X)
+
+def pairwise_dissim(X: np.ndarray) -> np.ndarray:
+    """
+    Computes the pairwise Dissimilarity Metric distance between two time-series.
+
+    Args:
+        X (np.ndarray): Dataset of time-series of shape (n_samples, n_features).
+
+    Returns:
+        np.ndarray: Distance matrix of shape (n_samples, n_samples).
+    """
+    return _lock_step.pairwise_dissim(X)
+
+def pairwise_pcc(X: np.ndarray) -> np.ndarray:
+    """
+    Computes the pairwise Pearson Correlation Coefficient distance between two time-series.
+
+    Args:
+        X (np.ndarray): Dataset of time-series of shape (n_samples, n_features).
+
+    Returns:
+        np.ndarray: Distance matrix of shape (n_samples, n_samples).
+    """
+    return _lock_step.pairwise_pcc(X)
+
+def pairwise_acd(X: np.ndarray, max_lag: int) -> np.ndarray:
+    """
+    Computes the pairwise Autocorrelation distance between two time-series.
+
+    Args:
+        X (np.ndarray): Dataset of time-series of shape (n_samples, n_features).
+        max_lag (int): Maximum number of lags.
+
+    Returns:
+        np.ndarray: Distance matrix of shape (n_samples, n_samples).
+    """
+    return _lock_step.pairwise_acd(X, max_lag)
+
+def pairwise_md(X: np.ndarray) -> np.ndarray:
+    """
+    Computes the pairwise Markovian distance between two time-series.
+
+    Args:
+        X (np.ndarray): Dataset of time-series of shape (n_samples, n_features).
+
+    Returns:
+        np.ndarray: Distance matrix of shape (n_samples, n_samples).
+    """
+    return _lock_step.pairwise_md(X)
 
 
 

@@ -82,6 +82,20 @@ def test_edt_calculates_valid_distance_with_default_args(
     assert distance >= 0.0
 
 
+def test_edt_symmetry(
+    time_series_pair: Tuple[np.ndarray, np.ndarray]
+) -> None:
+    # Given
+    x, y = time_series_pair
+
+    # When
+    distance1 = tb.edt(x, y)
+    distance2 = tb.edt(y, x)
+
+    # Then
+    assert distance1 == pytest.approx(distance2, rel=1e-9, abs=1e-12)
+
+
 def test_edt_raises_type_error_when_too_few_arguments(
     time_series_pair: Tuple[np.ndarray, np.ndarray]
 ) -> None:
@@ -354,6 +368,20 @@ def test_edtd_calculates_valid_distance(
     # Then
     assert isinstance(distance, float)
     assert distance >= 0.0
+
+
+def test_edtd_symmetry(
+    time_series_pair: Tuple[np.ndarray, np.ndarray]
+) -> None:
+    # Given
+    x, y = time_series_pair
+
+    # When
+    distance1 = tb.edtd(x, y)
+    distance2 = tb.edtd(y, x)
+
+    # Then
+    assert distance1 == pytest.approx(distance2, rel=1e-9, abs=1e-12)
 
 
 def test_edtd_raises_runtime_error_when_too_few_arguments(

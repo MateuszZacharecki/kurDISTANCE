@@ -14,4 +14,4 @@ or:
 .. code-block:: bash
 
     python setup.py sdist
-    pip install kurDISTANCE-1.0.0.tar.gz
+    pip install kurDISTANCE-1.1.0.tar.gz

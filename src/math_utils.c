@@ -20,23 +20,15 @@ double _square(double x) {
     return x * x;
 }
 
-double _pow(double x, size_t p) {
-    double pow = 1.0;
-    for (size_t i=0; i<p; i++) pow *= x;
-    return pow;
-}
-
-double _sqrt_p(double x, size_t p) {
-    if (x == 0.0) return 0.0;
-    double x_i = x / p;
-    double delta = 1.0;
-    double eps = 0.000001;
-    while (_abs(delta) > eps) {
-        double pow = _pow(x_i, p - 1);
-        delta = (pow * x_i - x) / (p * pow);
-        x_i = x_i - delta;
+double _exp(double x) {
+    double sum = 1.0;
+    double term = 1.0;
+    for (size_t i=1; i<=50; i++) {
+        term *= x / i;
+        sum += term;
+        if (_abs(term) < 1e-12) break;
     }
-    return x_i;
+    return sum;
 }
 
 double _log(double x) {
@@ -63,6 +55,24 @@ double _log(double x) {
     ln_m = 2.0 * ln_m;
     return ln_m + (k * ln_2);
 }
+
+double _pow(double x, double p) {
+    if (x <= 0.0) return 0.0;
+    return _exp(p * _log(x));
+}
+
+// double _sqrt_p(double x, size_t p) {
+//     if (x == 0.0) return 0.0;
+//     double x_i = x / p;
+//     double delta = 1.0;
+//     double eps = 0.000001;
+//     while (_abs(delta) > eps) {
+//         double pow = _pow(x_i, p - 1);
+//         delta = (pow * x_i - x) / (p * pow);
+//         x_i = x_i - delta;
+//     }
+//     return x_i;
+// }
 
 double _min(double x, double y) {
     return (x > y) ? y : x;

@@ -12,7 +12,7 @@
 
 **kurDISTANCE** is a high-performance Python package for computing time series distance metrics. The core computational logic is implemented in C to ensure maximum speed and memory efficiency.
 
-The package consists of functions for computing 58 different time-series distance metrics, divided to 3 modules based on their type. Besides applying for two time-series arrays, kurDISTANCE allows the user to compute distances pairwisely for all signals in an input dataset. For elastic measures, user received both distance and cost matrix, which can be input in `best_path` function for finding the optimal warping path.
+The package consists of functions for computing 62 different time-series distance metrics, divided to 3 modules based on their type. Besides applying for two time-series arrays, kurDISTANCE allows the user to compute distances pairwisely for all signals in an input dataset. For elastic measures, user received both distance and cost matrix, which can be input in `best_path` function for finding the optimal warping path.
 
 All elastic and lock-step metrics are implemented and described according to the paper *A Survey on Time-Series Distance Measures*[^1]. Trend-Based Euclidean Distance and proposed Derivative-Based Euclidean Distance are distinguished in the separate module as they are described in my master's thesis *Interpretable time series classification for brain activity*[^2].
 
@@ -27,7 +27,8 @@ All elastic and lock-step metrics are implemented and described according to the
 	- **Square Chord:** Fidelity, Bhattacharyya, Squared-chord, Hellinger, Matusita,
 	- **Squared L2:** Squared Euclidean, Clark, Neyman Chi-Square, Pearson Chi-Square, Squared Chi-Square, Divergence, Additive Symmetric Chi-Square, Probabilistic Symmetric Chi-Square,
 	- **Entropy:** Kullback-Leibler, Jeffreys, K Divergence, Topsoe, Jensen Shannon, Jensen Difference,
-	- **Vicissitude:** Vicis-Wave Hedges, Emanon 2, Emanon 3, Emanon 4, Max-Symmetric Chi-Square, Min-Symmetric Chi-Square.
+	- **Vicissitude:** Vicis-Wave Hedges, Emanon 2, Emanon 3, Emanon 4, Max-Symmetric Chi-Square, Min-Symmetric Chi-Square,
+	- **Other:**  Dissimilarity Metric (DISSIM), Pearson correlation coefficient (PCC), Autocorrelation Distance (ACD), Markovian Distance (MD).
 - **Trend-Based Measures:** Trend-Based Euclidean Distance, Derivative-Based Euclidean Distance.
 
 ## Installation
@@ -42,7 +43,7 @@ pip install .
 or:
 ```bash
 python setup.py sdist
-pip install kurDISTANCE-1.0.0.tar.gz
+pip install kurDISTANCE-1.1.0.tar.gz
 ```
 
 ## Quickstart

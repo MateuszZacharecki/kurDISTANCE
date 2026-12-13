@@ -171,6 +171,21 @@ def test_swale_calculates_valid_distance_3args(
 
 
 @pytest.mark.parametrize("func", METRICS, ids=lambda f: f.__name__)
+def test_func_symmetry(func,
+    time_series_mismatched_pair: Tuple[np.ndarray, np.ndarray]
+) -> None:
+    # Given
+    x, y = time_series_mismatched_pair
+
+    # When
+    distance1 = func(x, y)
+    distance2 = func(y, x)
+
+    # Then
+    assert distance1 == pytest.approx(distance2, rel=1e-9, abs=1e-12)
+
+
+@pytest.mark.parametrize("func", METRICS, ids=lambda f: f.__name__)
 def test_func_raises_type_error_when_too_few_arguments(func,
     time_series_mismatched_pair: Tuple[np.ndarray, np.ndarray]
 ) -> None:

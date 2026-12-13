@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.abspath('..'))
 project = 'kurDISTANCE'
 copyright = '2026, Mateusz Zacharecki'
 author = 'Mateusz Zacharecki'
-release = '1.0.0'
+release = '1.1.0'
 
 html_title = ""
 
