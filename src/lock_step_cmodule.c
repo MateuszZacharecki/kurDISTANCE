@@ -888,7 +888,7 @@ static PyObject* py_acd(PyObject* self, PyObject* args)
     PyObject *args1 = NULL;
     PyObject *args2 = NULL;
 
-    if (!PyArg_ParseTuple(args, "OO|d", &args0, &args1, &args2))
+    if (!PyArg_ParseTuple(args, "OO|O", &args0, &args1, &args2))
         return NULL;
     
     if (!PyArray_Check(args0) || !PyArray_Check(args1))
@@ -927,6 +927,8 @@ static PyObject* py_acd(PyObject* self, PyObject* args)
         if (!PyLong_Check(args2))
             return PyErr_Format(PyExc_TypeError, "Parameter 'max_lag' must be an integer, got '%s'", Py_TYPE(args2)->tp_name);
         max_lag = PyLong_AsSize_t(args2);
+        if (max_lag == (size_t)-1 && PyErr_Occurred())
+            return NULL;
     }
     
     if (max_lag < 1)
