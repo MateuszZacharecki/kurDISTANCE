@@ -944,7 +944,7 @@ static PyObject* py_pairwise_acd(PyObject* self, PyObject* args) {
     PyObject *args0 = NULL;
     PyObject *args1 = NULL;
 
-    if (!PyArg_ParseTuple(args, "O|d", &args0, &args1))
+    if (!PyArg_ParseTuple(args, "O|O", &args0, &args1))
         return NULL;
 
     if (!PyArray_Check(args0) || PyArray_NDIM((PyArrayObject*)args0) != 2)
@@ -975,6 +975,8 @@ static PyObject* py_pairwise_acd(PyObject* self, PyObject* args) {
         if (!PyLong_Check(args1))
             return PyErr_Format(PyExc_TypeError, "Parameter 'max_lag' must be an integer, got '%s'", Py_TYPE(args1)->tp_name);
         max_lag = PyLong_AsSize_t(args1);
+        if (max_lag == (size_t)-1 && PyErr_Occurred())
+            return NULL;
     }
     
     if (max_lag < 1)
