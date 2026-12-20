@@ -1116,8 +1116,10 @@ def test_pairwise_acd_warns_and_clamps_max_lag_when_greater_than_array_size(
     result_expected = ls.pairwise_acd(dataset, max_lag=expected_clamped_lag)
 
     # Then
-    assert isinstance(result_clamped, float)
-    assert result_clamped == pytest.approx(result_expected, rel=1e-9, abs=1e-12)
+    assert isinstance(result_clamped, np.ndarray)
+    assert result_clamped.shape == (dataset.shape[0], dataset.shape[0])
+    assert result_clamped.dtype == np.float64
+    np.testing.assert_allclose(result_clamped, result_expected, rtol=1e-9, atol=1e-12)
 
 
 def test_pairwise_acd_raises_type_error_for_1d_array(
