@@ -1126,6 +1126,8 @@ static PyObject* py_pairwise_acd(PyObject* self, PyObject* args) {
         if (max_lag == (size_t)-1 && PyErr_Occurred())
             return NULL;
     }
+
+    clamped_lag = n - 1;
     
     if (max_lag < 1)
         return PyErr_Format(PyExc_ValueError, "Parameter 'max_lag' must be greater than or equal to 1");
