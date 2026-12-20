@@ -460,7 +460,7 @@ def test_pairwise_entropy_raises_value_error_for_nonpositive_in_dataset(pairwise
     dataset_with_nonpositive[2, 4] = -1.0
 
     # When / Then
-    with pytest.raises(ValueError, match="Expected a 2D array with strictly positive values (> 0)"):
+    with pytest.raises(ValueError, match=re.escape("Expected a 2D array with strictly positive values (> 0)")):
         pairwise_func(dataset_with_nonpositive)
 
 

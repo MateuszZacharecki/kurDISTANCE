@@ -1042,6 +1042,9 @@ static PyObject* py_acd(PyObject* self, PyObject* args)
 
     if (!PyArray_IS_C_CONTIGUOUS(_x) || !PyArray_IS_C_CONTIGUOUS(_y))
         return PyErr_Format(PyExc_RuntimeError, "Expected contiguous arrays");
+
+    if (PyArray_SIZE(_x) != PyArray_SIZE(_y))
+        return PyErr_Format(PyExc_ValueError, "Expected same size arrays");
     
     const double* x = PyArray_DATA(_x);
     const double* y = PyArray_DATA(_y);
@@ -1127,16 +1130,16 @@ static PyObject* py_pairwise_acd(PyObject* self, PyObject* args) {
             return NULL;
     }
 
-    size_t clamped_lag = n - 1;
+    size_t clamped_lag = len - 1;
     
     if (max_lag < 1)
         return PyErr_Format(PyExc_ValueError, "Parameter 'max_lag' must be greater than or equal to 1");
 
     else if (max_lag > clamped_lag) {
-        if (n <= 1) 
+        if (len <= 1) 
             return PyErr_Format(PyExc_ValueError, "Array size must be greater than 1 to clamp 'max_lag'");
         char msg[256];
-        snprintf(msg, sizeof(msg), "Parameter 'max_lag' (%zu) is greater than array size (%zu); clamping to %zu.", max_lag, n, clamped_lag);
+        snprintf(msg, sizeof(msg), "Parameter 'max_lag' (%zu) is greater than array size (%zu); clamping to %zu.", max_lag, len, clamped_lag);
         if (PyErr_WarnEx(PyExc_UserWarning, msg, 1) < 0) {
             return NULL;
         }
