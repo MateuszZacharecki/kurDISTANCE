@@ -291,37 +291,73 @@ double probabilistic_symmetric_chisq(const double* x, const double* y, size_t n)
 
 double kullback_leibler(const double* x, const double* y, size_t n) {
     double dist = 0.0;
-    for (size_t i=0; i<n; i++) dist += (x[i] * _log(x[i] / y[i]));
+    double sum_x = 0.0;
+    double sum_y = 0.0;
+    for (size_t i=0; i<n; i++) {
+        sum_x += x[i];
+        sum_y += y[i];
+    }
+    for (size_t i=0; i<n; i++) dist += ((x[i] / sum_x) * _log((x[i] / sum_x) / (y[i] / sum_y)));
     return dist;
 }
 
 double jeffreys(const double* x, const double* y, size_t n) {
     double dist = 0.0;
-    for (size_t i=0; i<n; i++) dist += ((x[i] - y[i]) * _log(x[i] / y[i]));
+    double sum_x = 0.0;
+    double sum_y = 0.0;
+    for (size_t i=0; i<n; i++) {
+        sum_x += x[i];
+        sum_y += y[i];
+    }
+    for (size_t i=0; i<n; i++) dist += (((x[i] / sum_x) - (y[i] / sum_y)) * _log((x[i] / sum_x) / (y[i] / sum_y)));
     return dist;
 }
 
 double k_divergence(const double* x, const double* y, size_t n) {
     double dist = 0.0;
-    for (size_t i=0; i<n; i++) dist += (x[i] * _log(2.0 * x[i] / (x[i] + y[i])));
+    double sum_x = 0.0;
+    double sum_y = 0.0;
+    for (size_t i=0; i<n; i++) {
+        sum_x += x[i];
+        sum_y += y[i];
+    }
+    for (size_t i=0; i<n; i++) dist += ((x[i] / sum_x) * _log(2.0 * (x[i] / sum_x) / ((x[i] / sum_x) + (y[i] / sum_y))));
     return dist;
 }
 
 double topsoe(const double* x, const double* y, size_t n) {
     double dist = 0.0;
-    for (size_t i=0; i<n; i++) dist += (x[i] * _log(2.0 * x[i] / (x[i] + y[i])) + y[i] * _log(2.0 * y[i] / (x[i] + y[i])));
+    double sum_x = 0.0;
+    double sum_y = 0.0;
+    for (size_t i=0; i<n; i++) {
+        sum_x += x[i];
+        sum_y += y[i];
+    }
+    for (size_t i=0; i<n; i++) dist += ((x[i] / sum_x) * _log(2.0 * (x[i] / sum_x) / ((x[i] / sum_x) + (y[i] / sum_y))) + (y[i] / sum_y) * _log(2.0 * (y[i] / sum_y) / ((x[i] / sum_x) + (y[i] / sum_y))));
     return dist;
 }
 
 double jensen_shannon(const double* x, const double* y, size_t n) {
     double dist = 0.0;
-    for (size_t i=0; i<n; i++) dist += (x[i] * _log(2.0 * x[i] / (x[i] + y[i])) + y[i] * _log(2.0 * y[i] / (x[i] + y[i])));
+    double sum_x = 0.0;
+    double sum_y = 0.0;
+    for (size_t i=0; i<n; i++) {
+        sum_x += x[i];
+        sum_y += y[i];
+    }
+    for (size_t i=0; i<n; i++) dist += ((x[i] / sum_x) * _log(2.0 * (x[i] / sum_x) / ((x[i] / sum_x) + (y[i] / sum_y))) + (y[i] / sum_y) * _log(2.0 * (y[i] / sum_y) / ((x[i] / sum_x) + (y[i] / sum_y))));
     return dist / 2.0;
 }
 
 double jensen_difference(const double* x, const double* y, size_t n) {
     double dist = 0.0;
-    for (size_t i=0; i<n; i++) dist += ((x[i] * _log(x[i]) + y[i] * _log(y[i])) / 2.0 - (x[i] + y[i]) / 2.0 * _log((x[i] + y[i]) / 2.0));
+    double sum_x = 0.0;
+    double sum_y = 0.0;
+    for (size_t i=0; i<n; i++) {
+        sum_x += x[i];
+        sum_y += y[i];
+    }
+    for (size_t i=0; i<n; i++) dist += (((x[i] / sum_x) * _log((x[i] / sum_x)) + (y[i] / sum_y) * _log((y[i] / sum_y))) / 2.0 - ((x[i] / sum_x) + (y[i] / sum_y)) / 2.0 * _log(((x[i] / sum_x) + (y[i] / sum_y)) / 2.0));
     return dist;
 }
 
@@ -644,12 +680,6 @@ PY_DISTANCE_MEASURE(squared_chisq)
 PY_DISTANCE_MEASURE(divergence)
 PY_DISTANCE_MEASURE(additive_symmetric_chisq)
 PY_DISTANCE_MEASURE(probabilistic_symmetric_chisq)
-PY_DISTANCE_MEASURE(kullback_leibler)
-PY_DISTANCE_MEASURE(jeffreys)
-PY_DISTANCE_MEASURE(k_divergence)
-PY_DISTANCE_MEASURE(topsoe)
-PY_DISTANCE_MEASURE(jensen_shannon)
-PY_DISTANCE_MEASURE(jensen_difference)
 PY_DISTANCE_MEASURE(vicis_wave_hedges)
 PY_DISTANCE_MEASURE(emanon_2)
 PY_DISTANCE_MEASURE(emanon_3)
@@ -756,12 +786,6 @@ PY_DISTANCE_PAIRWISE_MEASURE(squared_chisq)
 PY_DISTANCE_PAIRWISE_MEASURE(divergence)
 PY_DISTANCE_PAIRWISE_MEASURE(additive_symmetric_chisq)
 PY_DISTANCE_PAIRWISE_MEASURE(probabilistic_symmetric_chisq)
-PY_DISTANCE_PAIRWISE_MEASURE(kullback_leibler)
-PY_DISTANCE_PAIRWISE_MEASURE(jeffreys)
-PY_DISTANCE_PAIRWISE_MEASURE(k_divergence)
-PY_DISTANCE_PAIRWISE_MEASURE(topsoe)
-PY_DISTANCE_PAIRWISE_MEASURE(jensen_shannon)
-PY_DISTANCE_PAIRWISE_MEASURE(jensen_difference)
 PY_DISTANCE_PAIRWISE_MEASURE(vicis_wave_hedges)
 PY_DISTANCE_PAIRWISE_MEASURE(emanon_2)
 PY_DISTANCE_PAIRWISE_MEASURE(emanon_3)
@@ -773,6 +797,120 @@ PY_DISTANCE_PAIRWISE_MEASURE(kumar_johnson)
 PY_DISTANCE_PAIRWISE_MEASURE(avg_l1_linf)
 PY_DISTANCE_PAIRWISE_MEASURE(dissim)
 PY_DISTANCE_PAIRWISE_MEASURE(pcc)
+
+#define PY_DISTANCE_ENTROPY_MEASURE(NAME) \
+    static PyObject* py_##NAME(PyObject* self, PyObject* args) { \
+        if (PyTuple_Size(args) != 2) \
+            return PyErr_Format(PyExc_TypeError, "Expected 2 arguments (array, array)"); \
+         \
+        PyObject* args0 = PyTuple_GetItem(args, 0); \
+        PyObject* args1 = PyTuple_GetItem(args, 1); \
+        if (!args0 || !args1) return NULL; \
+ \
+        if (!PyArray_Check(args0) || !PyArray_Check(args1)) \
+            return PyErr_Format(PyExc_RuntimeError, "Expected numpy arrays"); \
+ \
+        const PyArrayObject* _x = (const PyArrayObject*)args0; \
+        const PyArrayObject* _y = (const PyArrayObject*)args1; \
+        if (PyArray_NDIM(_x) != 1 || PyArray_NDIM(_y) != 1) \
+            return PyErr_Format(PyExc_TypeError, "Expected 1D numpy arrays"); \
+\
+        if (PyArray_TYPE(_x) != NPY_DOUBLE || PyArray_TYPE(_y) != NPY_DOUBLE) \
+            return PyErr_Format(PyExc_RuntimeError, "Expected numpy double-typed arrays"); \
+ \
+        if (!PyArray_IS_C_CONTIGUOUS(_x) || !PyArray_IS_C_CONTIGUOUS(_y)) \
+            return PyErr_Format(PyExc_RuntimeError, "Expected contiguous arrays"); \
+ \
+        if (PyArray_SIZE(_x) != PyArray_SIZE(_y)) \
+            return PyErr_Format(PyExc_ValueError, "Expected same size arrays"); \
+ \
+        const double* x = PyArray_DATA(_x); \
+        const double* y = PyArray_DATA(_y); \
+        size_t n = PyArray_SIZE(_x); \
+\
+        for (size_t i=0; i<n; i++) { \
+            if (isnan(x[i]) || isnan(y[i])) { \
+                return PyErr_Format(PyExc_ValueError, "Expected arrays with non-NA values"); \
+            } \
+            if (!(x[i] > 0.0) || !(y[i] > 0.0)) { \
+                return PyErr_Format(PyExc_ValueError, "Expected arrays with strictly positive values (> 0)"); \
+            } \
+        } \
+ \
+        return PyFloat_FromDouble(NAME(x, y, n)); \
+    }
+
+PY_DISTANCE_ENTROPY_MEASURE(kullback_leibler)
+PY_DISTANCE_ENTROPY_MEASURE(jeffreys)
+PY_DISTANCE_ENTROPY_MEASURE(k_divergence)
+PY_DISTANCE_ENTROPY_MEASURE(topsoe)
+PY_DISTANCE_ENTROPY_MEASURE(jensen_shannon)
+PY_DISTANCE_ENTROPY_MEASURE(jensen_difference)
+
+#define PY_DISTANCE_PAIRWISE_ENTROPY_MEASURE(NAME) \
+    static PyObject* py_pairwise_##NAME(PyObject* self, PyObject* args) {\
+        if (PyTuple_Size(args) != 1)\
+            return PyErr_Format(PyExc_TypeError, "Expected 1 argument");\
+    \
+        PyObject* args0 = PyTuple_GetItem(args, 0);\
+        if (!args0) return NULL;\
+    \
+        if (!PyArray_Check(args0) || PyArray_NDIM((PyArrayObject*)args0) != 2)\
+            return PyErr_Format(PyExc_TypeError, "Expected a 2D numpy array");\
+    \
+        const PyArrayObject* _D = (const PyArrayObject*)args0;\
+        if (PyArray_TYPE(_D) != NPY_DOUBLE)\
+            return PyErr_Format(PyExc_RuntimeError, "Expected a 2D numpy double-typed array");\
+    \
+        if (!PyArray_IS_C_CONTIGUOUS(_D))\
+            return PyErr_Format(PyExc_RuntimeError, "Expected a 2D contiguous array");\
+    \
+        const double* D = PyArray_DATA(_D);\
+        size_t n = PyArray_DIM(_D, 0);\
+        size_t len = PyArray_DIM(_D, 1);\
+        size_t total = n * len; \
+        for (size_t i=0; i<total; i++) { \
+            if (isnan(D[i])) { \
+                return PyErr_Format(PyExc_ValueError, "Expected a 2D array with non-NA values"); \
+            } \
+            if (!(D[i] > 0.0)) { \
+                return PyErr_Format(PyExc_ValueError, "Expected a 2D array with strictly positive values (> 0)"); \
+            } \
+        } \
+    \
+        npy_intp dims[2] = {n, n};\
+        PyObject* py_dists = PyArray_SimpleNew(2, dims, NPY_DOUBLE);\
+        if (!py_dists) return PyErr_NoMemory();\
+        double* dist_matrix = PyArray_DATA((PyArrayObject*)py_dists);\
+    \
+        int i; \
+        int j; \
+        double result; \
+    \
+        Py_BEGIN_ALLOW_THREADS \
+        \
+        OMP_PARALLEL_PRAGMA \
+        for (i=0; i<(int)n; i++) {\
+            for (j=i; j<(int)n; j++) {\
+                const double* x = D + (i * len);\
+                const double* y = D + (j * len);\
+                result = NAME(x, y, len);\
+                dist_matrix[i * n + j] = result;\
+                dist_matrix[j * n + i] = result;\
+            }\
+        }\
+    \
+        Py_END_ALLOW_THREADS\
+    \
+        return py_dists;\
+    }
+
+PY_DISTANCE_PAIRWISE_ENTROPY_MEASURE(kullback_leibler)
+PY_DISTANCE_PAIRWISE_ENTROPY_MEASURE(jeffreys)
+PY_DISTANCE_PAIRWISE_ENTROPY_MEASURE(k_divergence)
+PY_DISTANCE_PAIRWISE_ENTROPY_MEASURE(topsoe)
+PY_DISTANCE_PAIRWISE_ENTROPY_MEASURE(jensen_shannon)
+PY_DISTANCE_PAIRWISE_ENTROPY_MEASURE(jensen_difference)
 
 static PyObject* py_minkowski(PyObject* self, PyObject* args) {
     if (PyTuple_Size(args) != 3)
@@ -930,12 +1068,22 @@ static PyObject* py_acd(PyObject* self, PyObject* args)
         if (max_lag == (size_t)-1 && PyErr_Occurred())
             return NULL;
     }
+
+    size_t clamped_lag = n - 1;
     
     if (max_lag < 1)
         return PyErr_Format(PyExc_ValueError, "Parameter 'max_lag' must be greater than or equal to 1");
 
-    else if (max_lag > n)
-        return PyErr_Format(PyExc_ValueError, "Parameter 'max_lag' must be less than or equal to the size of arrays");
+    else if (max_lag > clamped_lag) {
+        if (n <= 1) 
+            return PyErr_Format(PyExc_ValueError, "Array size must be greater than 1 to clamp 'max_lag'");
+        char msg[256];
+        snprintf(msg, sizeof(msg), "Parameter 'max_lag' (%zu) is greater than array size (%zu); clamping to %zu.", max_lag, n, clamped_lag);
+        if (PyErr_WarnEx(PyExc_UserWarning, msg, 1) < 0) {
+            return NULL;
+        }
+        max_lag = clamped_lag;
+    }
 
     return PyFloat_FromDouble(acd(x, y, n, max_lag));
 }
@@ -982,8 +1130,16 @@ static PyObject* py_pairwise_acd(PyObject* self, PyObject* args) {
     if (max_lag < 1)
         return PyErr_Format(PyExc_ValueError, "Parameter 'max_lag' must be greater than or equal to 1");
 
-    else if (max_lag > n)
-        return PyErr_Format(PyExc_ValueError, "Parameter 'max_lag' must be less than or equal to the size of arrays");
+    else if (max_lag > clamped_lag) {
+        if (n <= 1) 
+            return PyErr_Format(PyExc_ValueError, "Array size must be greater than 1 to clamp 'max_lag'");
+        char msg[256];
+        snprintf(msg, sizeof(msg), "Parameter 'max_lag' (%zu) is greater than array size (%zu); clamping to %zu.", max_lag, n, clamped_lag);
+        if (PyErr_WarnEx(PyExc_UserWarning, msg, 1) < 0) {
+            return NULL;
+        }
+        max_lag = clamped_lag;
+    }
 
     npy_intp dims[2] = {n, n};
     PyObject* py_dists = PyArray_SimpleNew(2, dims, NPY_DOUBLE);

@@ -14,6 +14,8 @@ for name in dir(ls):
 
 METRICS = [f for f in LS_FUNCS if not f.__name__.startswith("pairwise") and f.__name__ != "minkowski" and f.__name__ != "acd"]
 METRICS_PAIRWISE = [f for f in LS_FUNCS if f.__name__.startswith("pairwise") and f.__name__ != "pairwise_minkowski" and f.__name__ != "pairwise_acd"]
+ENTROPY = ["kullback_leibler", "jeffreys", "k_divergence", "topsoe", "jensen_shannon", "jensen_difference"]
+ENTROPY_PAIRWISE = ["pairwise_kullback_leibler", "pairwise_jeffreys", "pairwise_k_divergence", "pairwise_topsoe", "pairwise_jensen_shannon", "pairwise_jensen_difference"]
 
 
 @pytest.fixture
@@ -60,12 +62,11 @@ def non_contiguous_dataset() -> np.ndarray:
 def test_func_returns_zero_for_identical_arrays(func,
     time_series_pair: Tuple[np.ndarray, np.ndarray]
 ) -> None:
+    if func.__name__ in ["inner_product", "harmonic_mean", "kumar_hassebrook", "cosine", "fidelity", "bhattacharyya", 'motyka', 'pcc', 'md']:
+            pytest.skip(f"Skipping identity test: {func.__name__} is a similarity metric.")
     # Given
     x, _ = time_series_pair
     y = x.copy()
-
-    if func.__name__ in ["inner_product", "harmonic_mean", "kumar_hassebrook", "cosine", "fidelity", "bhattacharyya", 'motyka']:
-        pytest.skip(f"Skipping identity test: {func.__name__} is a similarity metric.")
 
     # When
     distance = func(x, y)
@@ -88,10 +89,26 @@ def test_motyka_returns_half_for_identical_arrays(
     assert distance == pytest.approx(0.5, abs=1e-6)
 
 
+def test_pcc_returns_one_for_identical_arrays(
+    time_series_pair: Tuple[np.ndarray, np.ndarray]
+) -> None:
+    # Given
+    x, _ = time_series_pair
+    y = x.copy()
+
+    # When
+    distance = ls.pcc(x, y)
+
+    # Then
+    assert distance == pytest.approx(1.0, abs=1e-6)
+
+
 @pytest.mark.parametrize("func", METRICS, ids=lambda f: f.__name__)
 def test_func_calculates_valid_distance(func,
     time_series_pair: Tuple[np.ndarray, np.ndarray]
 ) -> None:
+    if func.__name__ in ['pcc']:
+        pytest.skip(f"Skipping validity test: {func.__name__}.")
     # Given
     x, y = time_series_pair
 
@@ -117,10 +134,27 @@ def test_md_calculates_valid_distance_mismatched_pair(
     assert distance >= 0.0
 
 
+def test_pcc_calculates_valid_distance(
+    time_series_pair: Tuple[np.ndarray, np.ndarray]
+) -> None:
+    # Given
+    x, y = time_series_pair
+
+    # When
+    distance = ls.pcc(x, y)
+
+    # Then
+    assert isinstance(distance, float)
+    assert distance >= -1.0
+    assert distance <= 1.0
+
+
 @pytest.mark.parametrize("func", METRICS, ids=lambda f: f.__name__)
 def test_func_symmetry(func,
     time_series_pair: Tuple[np.ndarray, np.ndarray]
 ) -> None:
+    if func.__name__ in ['k_divergence', 'kullback_leibler', 'neyman_chisq', 'pearson_chisq', 'md']:
+        pytest.skip(f"Skipping validity test: {func.__name__} is a non-symmetrical metric.")
     # Given
     x, y = time_series_pair
 
@@ -225,6 +259,8 @@ def test_func_raises_runtime_error_when_second_array_is_not_contiguous(func,
 def test_func_raises_value_error_for_mismatched_sizes(func,
     time_series_pair: Tuple[np.ndarray, np.ndarray]
 ) -> None:
+    if "md" in func.__name__:
+        pytest.skip(f"Skipping {func.__name__}: returns valid distance for mismatched arrays.")
     # Given
     x, y = time_series_pair
     y_short = y[:-1]
@@ -262,6 +298,34 @@ def test_func_raises_value_error_for_nan_in_second_array(func,
         func(x, y_with_nan)
 
 
+@pytest.mark.parametrize("func", ENTROPY, ids=lambda f: f.__name__)
+def test_entropy_raises_value_error_for_nonpositive_in_first_array(func,
+    time_series_pair: Tuple[np.ndarray, np.ndarray]
+) -> None:
+    # Given
+    x, y = time_series_pair
+    x_with_nonpositive = x.copy()
+    x_with_nonpositive[3] = -1.2
+
+    # When / Then
+    with pytest.raises(ValueError, match="Expected arrays with strictly positive values (> 0)"):
+        func(x_with_nonpositive, y)
+
+
+@pytest.mark.parametrize("func", ENTROPY, ids=lambda f: f.__name__)
+def test_entropy_raises_value_error_for_nonpositive_in_second_array(func,
+    time_series_pair: Tuple[np.ndarray, np.ndarray]
+) -> None:
+    # Given
+    x, y = time_series_pair
+    y_with_nonpositive = y.copy()
+    y_with_nonpositive[5] = 0.0
+
+    # When / Then
+    with pytest.raises(ValueError, match="Expected arrays with strictly positive values (> 0)"):
+        func(x, y_with_nonpositive)
+
+
 @pytest.mark.parametrize("pairwise_func", METRICS_PAIRWISE, ids=lambda f: f.__name__)
 def test_pairwise_func_returns_symmetric_matrix_with_zero_diagonal(pairwise_func,
     time_series_dataset: np.ndarray
@@ -269,7 +333,7 @@ def test_pairwise_func_returns_symmetric_matrix_with_zero_diagonal(pairwise_func
     # Given
     dataset = time_series_dataset
 
-    if pairwise_func.__name__ in ["pairwise_inner_product", "pairwise_harmonic_mean", "pairwise_kumar_hassebrook", "pairwise_cosine", "pairwise_fidelity", "pairwise_bhattacharyya", "pairwise_motyka"]:
+    if pairwise_func.__name__ in ["pairwise_inner_product", "pairwise_harmonic_mean", "pairwise_kumar_hassebrook", "pairwise_cosine", "pairwise_fidelity", "pairwise_bhattacharyya", "pairwise_motyka", "pairwise_pcc", "pairwise_md"]:
         pytest.skip(f"Skipping diagonal test: {pairwise_func.__name__} is a similarity metric.")
 
     # When
@@ -293,6 +357,21 @@ def test_pairwise_motyka_returns_symmetric_matrix_with_half_diagonal(
     # Then
     assert dist_matrix.shape == (5, 5)
     assert_allclose(np.diag(dist_matrix), 0.5, atol=1e-6)
+    assert_allclose(dist_matrix, dist_matrix.T, atol=1e-6)
+
+
+def test_pairwise_pcc_returns_symmetric_matrix_with_one_diagonal(
+    time_series_dataset: np.ndarray
+) -> None:
+    # Given
+    dataset = time_series_dataset
+
+    # When
+    dist_matrix = ls.pairwise_pcc(dataset)
+
+    # Then
+    assert dist_matrix.shape == (5, 5)
+    assert_allclose(np.diag(dist_matrix), 1.0, atol=1e-6)
     assert_allclose(dist_matrix, dist_matrix.T, atol=1e-6)
 
 
@@ -370,6 +449,19 @@ def test_pairwise_func_raises_value_error_for_nan_in_dataset(pairwise_func,
     # When / Then
     with pytest.raises(ValueError, match="Expected a 2D array with non-NA values"):
         pairwise_func(dataset_with_nan)
+
+
+@pytest.mark.parametrize("pairwise_func", ENTROPY_PAIRWISE, ids=lambda f: f.__name__)
+def test_pairwise_entropy_raises_value_error_for_nonpositive_in_dataset(pairwise_func, 
+    time_series_dataset: np.ndarray
+) -> None:
+    # Given
+    dataset_with_nonpositive = time_series_dataset.copy()
+    dataset_with_nonpositive[2, 4] = np.nan
+
+    # When / Then
+    with pytest.raises(ValueError, match="Expected a 2D array with strictly positive values (> 0)"):
+        pairwise_func(dataset_with_nonpositive)
 
 
 def test_minkowski_returns_zero_for_identical_arrays(
@@ -817,20 +909,27 @@ def test_acd_raises_type_error_when_third_argument_is_less_than_one(
     max_lag = 0
 
     # When / Then
-    with pytest.raises(ValueError, match="Parameter 'p' must be greater than or equal to 1"):
+    with pytest.raises(ValueError, match="Parameter 'max_lag' must be greater than or equal to 1"):
         ls.acd(x, y, max_lag)
 
 
-def test_acd_raises_type_error_when_third_argument_is_greater_than_len(
+def test_acd_warns_and_clamps_max_lag_when_greater_than_array_size(
     time_series_pair: Tuple[np.ndarray, np.ndarray]
 ) -> None:
     # Given
     x, y = time_series_pair
     max_lag = len(x) + 1
+    expected_clamped_lag = len(x) - 1
 
-    # When / Then
-    with pytest.raises(ValueError, match="Parameter 'p' must be greater than or equal to the size of arrays"):
-        ls.acd(x, y, max_lag)
+    # When
+    with pytest.warns(UserWarning, match=f"clamping to {expected_clamped_lag}"):
+        result_clamped = ls.acd(x, y, max_lag=max_lag)
+
+    result_expected = ls.acd(x, y, max_lag=expected_clamped_lag)
+
+    # Then
+    assert isinstance(result_clamped, float)
+    assert result_clamped == pytest.approx(result_expected, rel=1e-9, abs=1e-12)
 
 
 def test_acd_raises_type_error_for_non_1d_arrays() -> None:
@@ -971,11 +1070,11 @@ def test_pairwise_acd_raises_type_error_when_second_argument_is_not_a_double(
 ) -> None:
     # Given
     dataset = time_series_dataset
-    max_len = "pupa"
+    max_lag = "pupa"
 
     # When / Then
     with pytest.raises(TypeError):
-        ls.pairwise_acd(dataset, max_len)
+        ls.pairwise_acd(dataset, max_lag)
 
 
 def test_pairwise_acd_raises_type_error_when_second_argument_is_not_an_integer(
@@ -983,11 +1082,11 @@ def test_pairwise_acd_raises_type_error_when_second_argument_is_not_an_integer(
 ) -> None:
     # Given
     dataset = time_series_dataset
-    max_len = 2.5
+    max_lag = 2.5
 
     # When / Then
     with pytest.raises(TypeError):
-        ls.pairwise_acd(dataset, max_len)
+        ls.pairwise_acd(dataset, max_lag)
 
 
 def test_pairwise_acd_raises_type_error_when_second_argument_is_less_than_one(
@@ -995,23 +1094,30 @@ def test_pairwise_acd_raises_type_error_when_second_argument_is_less_than_one(
 ) -> None:
     # Given
     dataset = time_series_dataset
-    max_len = 0
+    max_lag = 0
 
     # When / Then
-    with pytest.raises(ValueError, match="Parameter 'max_len' must be greater than or equal to 1"):
-        ls.pairwise_acd(dataset, max_len)
+    with pytest.raises(ValueError, match="Parameter 'max_lag' must be greater than or equal to 1"):
+        ls.pairwise_acd(dataset, max_lag)
 
 
-def test_pairwise_acd_raises_type_error_when_second_argument_is_less_than_one(
+def test_pairwise_acd_warns_and_clamps_max_lag_when_greater_than_array_size(
     time_series_dataset: np.ndarray
 ) -> None:
     # Given
     dataset = time_series_dataset
-    max_len = 0
+    max_lag = dataset.shape[1] + 1
+    expected_clamped_lag = dataset.shape[1] - 1
 
-    # When / Then
-    with pytest.raises(ValueError, match="Parameter 'max_len' must be less than or equal to the size of arrays"):
-        ls.pairwise_acd(dataset, max_len)
+    # When
+    with pytest.warns(UserWarning, match=f"clamping to {expected_clamped_lag}"):
+        result_clamped = ls.pairwise_acd(dataset, max_lag=max_lag)
+
+    result_expected = ls.pairwise_acd(dataset, max_lag=expected_clamped_lag)
+
+    # Then
+    assert isinstance(result_clamped, float)
+    assert result_clamped == pytest.approx(result_expected, rel=1e-9, abs=1e-12)
 
 
 def test_pairwise_acd_raises_type_error_for_1d_array(

@@ -1,5 +1,6 @@
 from kurDISTANCE import _lock_step
 import numpy as np
+from typing import Optional
 
 def euclidean(X: np.ndarray, Y: np.ndarray) -> float:
     """
@@ -449,6 +450,7 @@ def probabilistic_symmetric_chisq(X: np.ndarray, Y: np.ndarray) -> float:
 def kullback_leibler(X: np.ndarray, Y: np.ndarray) -> float:
     """
     Computes the Kullback-Leibler distance between two time-series.
+    Note that values of each time-series are normalized before computation.
 
     Args:
         X (np.ndarray): First time-series array of shape (n_features,).
@@ -462,6 +464,7 @@ def kullback_leibler(X: np.ndarray, Y: np.ndarray) -> float:
 def jeffreys(X: np.ndarray, Y: np.ndarray) -> float:
     """
     Computes the Jeffreys distance between two time-series.
+    Note that values of each time-series are normalized before computation.
 
     Args:
         X (np.ndarray): First time-series array of shape (n_features,).
@@ -475,6 +478,7 @@ def jeffreys(X: np.ndarray, Y: np.ndarray) -> float:
 def k_divergence(X: np.ndarray, Y: np.ndarray) -> float:
     """
     Computes the K Divergence distance between two time-series.
+    Note that values of each time-series are normalized before computation.
 
     Args:
         X (np.ndarray): First time-series array of shape (n_features,).
@@ -488,6 +492,7 @@ def k_divergence(X: np.ndarray, Y: np.ndarray) -> float:
 def topsoe(X: np.ndarray, Y: np.ndarray) -> float:
     """
     Computes the Topsoe distance between two time-series.
+    Note that values of each time-series are normalized before computation.
 
     Args:
         X (np.ndarray): First time-series array of shape (n_features,).
@@ -501,6 +506,7 @@ def topsoe(X: np.ndarray, Y: np.ndarray) -> float:
 def jensen_shannon(X: np.ndarray, Y: np.ndarray) -> float:
     """
     Computes the Jensen Shannon distance between two time-series.
+    Note that values of each time-series are normalized before computation.
 
     Args:
         X (np.ndarray): First time-series array of shape (n_features,).
@@ -514,6 +520,7 @@ def jensen_shannon(X: np.ndarray, Y: np.ndarray) -> float:
 def jensen_difference(X: np.ndarray, Y: np.ndarray) -> float:
     """
     Computes the Jensen Difference distance between two time-series.
+    Note that values of each time-series are normalized before computation.
 
     Args:
         X (np.ndarray): First time-series array of shape (n_features,).
@@ -667,14 +674,14 @@ def pcc(X: np.ndarray, Y: np.ndarray) -> float:
     """
     return _lock_step.pcc(X, Y)
 
-def acd(X: np.ndarray, Y: np.ndarray, max_lag: int) -> float:
+def acd(X: np.ndarray, Y: np.ndarray, max_lag: Optional[int] = None) -> float:
     """
     Computes the Autocorrelation distance between two time-series.
 
     Args:
         X (np.ndarray): First time-series array of shape (n_features,).
         Y (np.ndarray): Second time-series array of shape (n_features,).
-        max_lag (int): Maximum number of lags.
+        max_lag (int): Maximum number of lags. Default is 10 * log_10(n) where n is the number of observations. Will be automatically limited to one less than the number of observations in the series.
 
     Returns:
         float: Distance value between X and Y.
@@ -1108,6 +1115,7 @@ def pairwise_probabilistic_symmetric_chisq(X: np.ndarray) -> np.ndarray:
 def pairwise_kullback_leibler(X: np.ndarray) -> np.ndarray:
     """
     Computes the pairwise Kullback-Leibler distance between all pairs of time-series in the dataset.
+    Note that values of each time-series are normalized before computation.
 
     Args:
         X (np.ndarray): Dataset of time-series of shape (n_samples, n_features).
@@ -1120,6 +1128,7 @@ def pairwise_kullback_leibler(X: np.ndarray) -> np.ndarray:
 def pairwise_jeffreys(X: np.ndarray) -> np.ndarray:
     """
     Computes the pairwise Jeffreys distance between all pairs of time-series in the dataset.
+    Note that values of each time-series are normalized before computation.
 
     Args:
         X (np.ndarray): Dataset of time-series of shape (n_samples, n_features).
@@ -1132,6 +1141,7 @@ def pairwise_jeffreys(X: np.ndarray) -> np.ndarray:
 def pairwise_k_divergence(X: np.ndarray) -> np.ndarray:
     """
     Computes the pairwise K Divergence distance between all pairs of time-series in the dataset.
+    Note that values of each time-series are normalized before computation.
 
     Args:
         X (np.ndarray): Dataset of time-series of shape (n_samples, n_features).
@@ -1144,6 +1154,7 @@ def pairwise_k_divergence(X: np.ndarray) -> np.ndarray:
 def pairwise_topsoe(X: np.ndarray) -> np.ndarray:
     """
     Computes the pairwise Topsoe distance between all pairs of time-series in the dataset.
+    Note that values of each time-series are normalized before computation.
 
     Args:
         X (np.ndarray): Dataset of time-series of shape (n_samples, n_features).
@@ -1156,6 +1167,7 @@ def pairwise_topsoe(X: np.ndarray) -> np.ndarray:
 def pairwise_jensen_shannon(X: np.ndarray) -> np.ndarray:
     """
     Computes the pairwise Jensen Shannon distance between all pairs of time-series in the dataset.
+    Note that values of each time-series are normalized before computation.
 
     Args:
         X (np.ndarray): Dataset of time-series of shape (n_samples, n_features).
@@ -1168,6 +1180,7 @@ def pairwise_jensen_shannon(X: np.ndarray) -> np.ndarray:
 def pairwise_jensen_difference(X: np.ndarray) -> np.ndarray:
     """
     Computes the pairwise Jensen Difference distance between all pairs of time-series in the dataset.
+    Note that values of each time-series are normalized before computation.
 
     Args:
         X (np.ndarray): Dataset of time-series of shape (n_samples, n_features).
@@ -1309,13 +1322,13 @@ def pairwise_pcc(X: np.ndarray) -> np.ndarray:
     """
     return _lock_step.pairwise_pcc(X)
 
-def pairwise_acd(X: np.ndarray, max_lag: int) -> np.ndarray:
+def pairwise_acd(X: np.ndarray, max_lag: Optional[int] = None) -> np.ndarray:
     """
     Computes the pairwise Autocorrelation distance between two time-series.
 
     Args:
         X (np.ndarray): Dataset of time-series of shape (n_samples, n_features).
-        max_lag (int): Maximum number of lags.
+        max_lag (int): Maximum number of lags. Default is 10 * log_10(n) where n is the number of observations. Will be automatically limited to one less than the number of observations in the series.
 
     Returns:
         np.ndarray: Distance matrix of shape (n_samples, n_samples).
