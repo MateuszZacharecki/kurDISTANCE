@@ -12,8 +12,8 @@ for name in dir(ls):
     if callable(getattr(ls, name)) and not name.startswith("_"):
         LS_FUNCS.append(getattr(ls, name)) 
 
-METRICS = [f for f in LS_FUNCS if not f.__name__.startswith("pairwise") and f.__name__ != "minkowski" and f.__name__ != "acd"]
-METRICS_PAIRWISE = [f for f in LS_FUNCS if f.__name__.startswith("pairwise") and f.__name__ != "pairwise_minkowski" and f.__name__ != "pairwise_acd"]
+METRICS = [f for f in LS_FUNCS if not f.__name__.startswith("pairwise") and f.__name__ != "Optional" and f.__name__ != "minkowski" and f.__name__ != "acd"]
+METRICS_PAIRWISE = [f for f in LS_FUNCS if f.__name__.startswith("pairwise") and f.__name__ != "Optional" and f.__name__ != "pairwise_minkowski" and f.__name__ != "pairwise_acd"]
 ENTROPY = [getattr(ls, name) for name in ("kullback_leibler", "jeffreys", "k_divergence", "topsoe", "jensen_shannon", "jensen_difference") if hasattr(ls, name)]
 ENTROPY_PAIRWISE = [getattr(ls, name) for name in ("pairwise_kullback_leibler", "pairwise_jeffreys", "pairwise_k_divergence", "pairwise_topsoe", "pairwise_jensen_shannon", "pairwise_jensen_difference") if hasattr(ls, name)]
 
@@ -308,7 +308,7 @@ def test_entropy_raises_value_error_for_nonpositive_in_first_array(func,
     x_with_nonpositive[3] = -1.2
 
     # When / Then
-    with pytest.raises(ValueError, match="Expected arrays with strictly positive values (> 0)"):
+    with pytest.raises(ValueError, match=re.escape("Expected arrays with strictly positive values (> 0)")):
         func(x_with_nonpositive, y)
 
 
@@ -322,7 +322,7 @@ def test_entropy_raises_value_error_for_nonpositive_in_second_array(func,
     y_with_nonpositive[5] = 0.0
 
     # When / Then
-    with pytest.raises(ValueError, match="Expected arrays with strictly positive values (> 0)"):
+    with pytest.raises(ValueError, match=re.escape("Expected arrays with strictly positive values (> 0)")):
         func(x, y_with_nonpositive)
 
 
@@ -457,7 +457,7 @@ def test_pairwise_entropy_raises_value_error_for_nonpositive_in_dataset(pairwise
 ) -> None:
     # Given
     dataset_with_nonpositive = time_series_dataset.copy()
-    dataset_with_nonpositive[2, 4] = np.nan
+    dataset_with_nonpositive[2, 4] = -1.0
 
     # When / Then
     with pytest.raises(ValueError, match="Expected a 2D array with strictly positive values (> 0)"):
