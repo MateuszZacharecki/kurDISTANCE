@@ -14,8 +14,8 @@ for name in dir(ls):
 
 METRICS = [f for f in LS_FUNCS if not f.__name__.startswith("pairwise") and f.__name__ != "minkowski" and f.__name__ != "acd"]
 METRICS_PAIRWISE = [f for f in LS_FUNCS if f.__name__.startswith("pairwise") and f.__name__ != "pairwise_minkowski" and f.__name__ != "pairwise_acd"]
-ENTROPY = ["kullback_leibler", "jeffreys", "k_divergence", "topsoe", "jensen_shannon", "jensen_difference"]
-ENTROPY_PAIRWISE = ["pairwise_kullback_leibler", "pairwise_jeffreys", "pairwise_k_divergence", "pairwise_topsoe", "pairwise_jensen_shannon", "pairwise_jensen_difference"]
+ENTROPY = [getattr(ls, name) for name in ("kullback_leibler", "jeffreys", "k_divergence", "topsoe", "jensen_shannon", "jensen_difference") if hasattr(ls, name)]
+ENTROPY_PAIRWISE = [getattr(ls, name) for name in ("pairwise_kullback_leibler", "pairwise_jeffreys", "pairwise_k_divergence", "pairwise_topsoe", "pairwise_jensen_shannon", "pairwise_jensen_difference") if hasattr(ls, name)]
 
 
 @pytest.fixture
